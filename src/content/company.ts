@@ -2,9 +2,9 @@ export const company = {
   name: "Easy Technologies Limited",
   shortName: "EasyTech",
   url: "https://easytechlimited.com",
-  tagline: "Technology solutions that empower",
+  tagline: "IT, software and security work for businesses in Malawi",
   summary:
-    "Premier consultancy firm specializing in technology solutions and expert API integrations for businesses and public sector clients across Malawi and beyond.",
+    "We're an IT company in Lilongwe. We build software, connect systems to payment providers like Airtel Money and TNM Mpamba, and install networks, CCTV, inverters and solar cameras for businesses and public offices.",
   location: "Lilongwe, Malawi",
   email: "info.easytech@yahoo.com",
   phoneDisplay: "+265 884 199 870",

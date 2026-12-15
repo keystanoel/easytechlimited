@@ -1,7 +1,7 @@
 import { Award, Clock, Headphones } from "lucide-react";
 
 export const commitments = [
-  { icon: Award, title: "Quality assurance", desc: "Strict quality, reliability, and security standards with rigorous control protocols to exceed expectations." },
-  { icon: Clock, title: "Timely delivery", desc: "Continuous improvement through client feedback with timely project delivery within budget." },
-  { icon: Headphones, title: "24-hour support", desc: "Email, phone, live chat, and support portal, with urgent issues receiving immediate attention." },
+  { icon: Award, title: "Work that's checked", desc: "We test what we build and install before we hand it over, and we show you how it works." },
+  { icon: Clock, title: "On time, on budget", desc: "We agree the price and the dates with you up front, and we tell you early if anything changes." },
+  { icon: Headphones, title: "Help after the job", desc: "Call or email us when something goes wrong. Urgent problems go to the front of the queue." },
 ];

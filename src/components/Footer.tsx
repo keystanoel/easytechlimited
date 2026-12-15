@@ -10,7 +10,7 @@ const Footer = () => (
       <div>
         <Logo className="h-8 w-auto mb-4" />
         <p className="text-sm leading-relaxed max-w-xs">
-          Premier consultancy firm specializing in technology solutions and expert API integrations.
+          Software, payment integrations, networks and security systems, from a team in Lilongwe.
         </p>
       </div>
 

@@ -17,9 +17,9 @@ export const routes: AppRoute[] = [
     path: "/",
     element: <Home />,
     meta: {
-      title: "Easy Technologies Limited | IT Consultancy & API Integration in Lilongwe, Malawi",
+      title: "Easy Technologies Limited | Software, Payments & IT in Lilongwe, Malawi",
       description:
-        "EasyTech is a Lilongwe-based technology consultancy: custom software, API and payment integrations, cloud, cybersecurity, CCTV, inverters and solar-powered cameras.",
+        "EasyTech is an IT company in Lilongwe, Malawi: custom software, mobile money and card payment integrations, cloud, network security, CCTV, inverters and solar-powered cameras.",
     },
   },
   {
@@ -28,7 +28,7 @@ export const routes: AppRoute[] = [
     meta: {
       title: "About Us" + suffix,
       description:
-        "Who we are: a Lilongwe, Malawi technology consultancy with a vision for technology that empowers every community and business.",
+        "Easy Technologies Limited is an IT company in Lilongwe, Malawi, doing software, payment integrations, networks, CCTV, backup power and solar cameras.",
     },
   },
   {

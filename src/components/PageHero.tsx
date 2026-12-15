@@ -12,7 +12,7 @@ type Props = {
 };
 
 const PageHero = ({ eyebrow, title, intro, image, back, children }: Props) => (
-  <section className="relative overflow-hidden bg-navy text-white">
+  <section className="relative overflow-hidden bg-navy bg-dots text-white">
     {image && (
       <>
         <img src={image} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-40" />

@@ -4,26 +4,21 @@ import PageHero from "@/components/PageHero";
 import CtaBand from "@/components/CtaBand";
 import { company } from "@/content/company";
 import { commitments } from "@/content/commitments";
-import aboutImg from "@/assets/about-bg.webp";
-import teamImg from "@/assets/team.webp";
 
 const About = () => (
   <Layout>
-    <PageHero eyebrow="About us" title="Who we are" intro={company.summary} image={aboutImg} />
+    <PageHero eyebrow="About us" title="Who we are" intro={company.summary} />
 
     <section className="section bg-white">
-      <div className="container grid gap-10 lg:grid-cols-2 lg:items-center">
-        <div className="overflow-hidden rounded-2xl aspect-[16/10]">
-          <img src={teamImg} alt="Consultants reviewing a data dashboard in a meeting" loading="lazy" width={1600} height={900} className="h-full w-full object-cover" />
-        </div>
+      <div className="container max-w-3xl">
         <div>
-          <p className="eyebrow">Our team</p>
-          <h2 className="h-section">Expert consultants, real results</h2>
+          <p className="eyebrow">What we do</p>
+          <h2 className="h-section">Software and hardware, from one team</h2>
           <p className="mt-5 lead">
-            Our team of seasoned technology consultants brings decades of combined experience across software engineering, cloud architecture, cybersecurity, and API integration. We're passionate about solving complex technical challenges and delivering solutions that make a tangible difference.
+            Our people write software, set up cloud servers, secure networks and connect systems to payment providers. Others install inverters, CCTV and solar cameras on site. Because it's one team, the person who builds your system can talk directly to the person wiring the building.
           </p>
           <p className="mt-4 lead">
-            Based in Lilongwe, Malawi, we serve clients across the region and internationally, bringing world-class technology expertise to businesses of all sizes.
+            We're based in Lilongwe and work with businesses and public offices across Malawi, and with clients outside the country too.
           </p>
         </div>
       </div>
@@ -32,8 +27,8 @@ const About = () => (
     <section className="section bg-navy text-white">
       <div className="container grid gap-5 md:grid-cols-2">
         {[
-          { icon: Eye, title: "Our vision", text: "Shape a future where technology empowers all communities and businesses through innovative, scalable, and sustainable solutions." },
-          { icon: Target, title: "Our mission", text: "Empower clients with exceptional IT infrastructure, consulting services, and cutting-edge technology that boosts efficiency, connectivity, and digital transformation." },
+          { icon: Eye, title: "Our vision", text: "Every business and community in Malawi using technology that works, lasts, and can grow with them." },
+          { icon: Target, title: "Our mission", text: "Give our clients dependable systems, honest advice and modern tools, so their work gets faster and better connected." },
         ].map((v) => (
           <div key={v.title} className="rounded-2xl border border-white/10 bg-navy-800 p-8 md:p-10">
             <v.icon className="w-10 h-10 text-brand-glow mb-5" aria-hidden />
@@ -46,8 +41,8 @@ const About = () => (
 
     <section className="section bg-white">
       <div className="container">
-        <p className="eyebrow">Our commitment</p>
-        <h2 className="h-section max-w-2xl">Quality and support</h2>
+        <p className="eyebrow">How we work</p>
+        <h2 className="h-section max-w-2xl">What you can expect from us</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {commitments.map((c) => (
             <div key={c.title} className="card p-7">
@@ -60,7 +55,7 @@ const About = () => (
       </div>
     </section>
 
-    <CtaBand title="Work with us" text="Discover how Easy Technologies can help transform your business with innovative technology solutions." />
+    <CtaBand title="Work with us" text="Call or write to us about your project. We'll tell you honestly whether we're the right people for it." />
   </Layout>
 );
 

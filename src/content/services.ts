@@ -3,10 +3,6 @@ import {
   Zap, CreditCard, Plug, RefreshCw, Cpu, BatteryCharging, Camera, Wrench, Sun, Signal,
   type LucideIcon,
 } from "lucide-react";
-import softwareImg from "@/assets/services-software.webp";
-import cloudImg from "@/assets/services-cloud.webp";
-import apiImg from "@/assets/services-api.webp";
-import hardwareImg from "@/assets/services-hardware.webp";
 import solarImg from "@/assets/services-solar-camera.webp";
 
 export type Feature = { icon: LucideIcon; title: string; desc: string; benefits: string[] };
@@ -18,7 +14,7 @@ export type Service = {
   short: string;
   intro: string;
   icon: LucideIcon;
-  image: string;
+  image?: string;
   badge?: string;
   items: { icon: LucideIcon; label: string }[];
   features: Feature[];
@@ -30,11 +26,10 @@ export const services: Service[] = [
     slug: "software-data",
     path: "/services/software-data",
     title: "Software & Data",
-    short: "Custom software, web and mobile apps, data analytics, and AI/ML integration.",
+    short: "Business software, websites and phone apps, reports and dashboards, and AI features.",
     intro:
-      "From custom applications to intelligent data solutions, we build the digital tools that power modern businesses and drive measurable results.",
+      "We write software for the way your business already works: systems for staff, apps for customers, and reports that show you what's happening.",
     icon: Code,
-    image: softwareImg,
     items: [
       { icon: Code, label: "Custom Software Development" },
       { icon: Smartphone, label: "Web & Mobile Applications" },
@@ -45,39 +40,38 @@ export const services: Service[] = [
       {
         icon: Code,
         title: "Custom Software Development",
-        desc: "We build tailor-made software solutions designed to address your unique business challenges. From enterprise resource planning (ERP) systems to customer relationship management (CRM) platforms, our team delivers robust, scalable applications that grow with your organization.",
-        benefits: ["Bespoke solutions aligned to your workflows", "Agile development methodology", "Full-stack expertise across modern technologies", "Ongoing maintenance and support"],
+        desc: "If off-the-shelf software doesn't fit, we build something that does. That can be a stock and sales system (ERP), a customer database (CRM), or a smaller tool for one job. We start from how your team works today and build around it.",
+        benefits: ["Built around how your team works", "Short build cycles so you see progress often", "Front end, back end and database", "Fixes and updates after launch"],
       },
       {
         icon: Smartphone,
         title: "Web & Mobile Applications",
-        desc: "Reach your customers wherever they are with responsive web applications and native mobile apps for iOS and Android. We design intuitive user experiences backed by powerful backend systems to ensure seamless performance across all devices.",
+        desc: "Websites and apps that work on a cheap Android phone as well as on a laptop. We design the screens, build the system behind them, and publish the app on Android and iPhone.",
         benefits: ["Cross-platform development (React Native, Flutter)", "Progressive Web Apps (PWA)", "UI/UX design and prototyping", "App store submission and management"],
       },
       {
         icon: Database,
         title: "Data Analytics & Business Intelligence",
-        desc: "Turn raw data into actionable insights with our data analytics and BI solutions. We help businesses collect, process, and visualize data to make informed strategic decisions, optimize operations, and identify growth opportunities.",
+        desc: "Most businesses already have the numbers they need, spread across spreadsheets and systems. We pull them together into reports and dashboards, so you can see sales, stock or costs without asking anyone to put a report together.",
         benefits: ["Dashboard design and implementation", "ETL pipeline development", "Predictive analytics models", "Real-time reporting systems"],
       },
       {
         icon: Brain,
         title: "AI & Machine Learning Integration",
-        desc: "Leverage the power of artificial intelligence and machine learning to automate processes, enhance customer experiences, and uncover hidden patterns in your data. Our AI solutions are practical, deployable, and designed for real business impact.",
+        desc: "We add AI where it saves real time: reading documents, answering common customer questions, spotting patterns in sales, or checking images. If a simpler fix does the job, we'll tell you.",
         benefits: ["Natural language processing (NLP)", "Computer vision solutions", "Recommendation engines", "Process automation with ML"],
       },
     ],
-    cta: { title: "Ready to build your solution?", text: "Let's discuss your software and data needs. Our team is ready to turn your vision into reality.", button: "Get a quote" },
+    cta: { title: "Got something you want built?", text: "Tell us what it should do. We'll come back with how we'd build it and what it costs.", button: "Get a quote" },
   },
   {
     slug: "infrastructure-security",
     path: "/services/infrastructure-security",
     title: "Infrastructure & Security",
-    short: "Cloud setup and migration, network design, cybersecurity, and remote workspace tools.",
+    short: "Cloud servers, office networks, security checks, and email and tools for remote staff.",
     intro:
-      "Reliable infrastructure and robust security form the backbone of every successful digital operation. We build and protect yours.",
+      "We set up the servers, networks and accounts your business runs on, and help keep them safe from break-ins and outages.",
     icon: Shield,
-    image: cloudImg,
     items: [
       { icon: Cloud, label: "Cloud Setup, Migration & Management" },
       { icon: Network, label: "Network Design & Optimization" },
@@ -88,40 +82,39 @@ export const services: Service[] = [
       {
         icon: Cloud,
         title: "Cloud Setup, Migration & Management",
-        desc: "We help businesses move to the cloud with confidence. Whether you're migrating from on-premises infrastructure or optimizing your existing cloud environment, our certified engineers ensure zero-downtime transitions and cost-efficient architectures across AWS, Azure, and Google Cloud.",
-        benefits: ["Multi-cloud strategy planning", "Lift-and-shift and re-architecture migrations", "Cost optimization and resource monitoring", "24/7 cloud infrastructure management"],
+        desc: "We move systems from a server in your office to the cloud, or tidy up a cloud setup that costs more than it should. We work with AWS, Azure and Google Cloud, and plan the move so your staff can keep working.",
+        benefits: ["Multi-cloud strategy planning", "Lift-and-shift and re-architecture migrations", "Cost optimization and resource monitoring", "Ongoing cloud management"],
       },
       {
         icon: Network,
         title: "Network Design & Optimization",
-        desc: "Build reliable, high-performance networks that connect your teams and systems. We design, implement, and optimize LAN, WAN, and wireless networks to ensure maximum uptime, throughput, and security for your organization.",
+        desc: "Slow Wi-Fi and dropped connections cost hours. We plan and install office networks (wired, wireless, and links between branches) and fix the ones that keep giving trouble.",
         benefits: ["Network architecture and topology design", "SD-WAN implementation", "Performance monitoring and optimization", "VPN and secure remote access"],
       },
       {
         icon: Shield,
         title: "Cybersecurity Solutions",
-        desc: "Protect your business from evolving threats with our comprehensive cybersecurity services. From vulnerability assessments to incident response, we provide multi-layered security strategies that safeguard your data, applications, and reputation.",
+        desc: "We look for the weak points in your systems before someone else does, then fix them. If something has already gone wrong, we help you contain it and get back to work.",
         benefits: ["Penetration testing and vulnerability assessments", "Firewall and intrusion detection systems", "Security awareness training", "Compliance and regulatory support (ISO 27001, GDPR)"],
       },
       {
         icon: Monitor,
         title: "Remote Workspace Tools",
-        desc: "Empower your workforce with secure, productive remote work environments. We deploy and manage collaboration platforms, virtual desktops, and unified communications tools that keep your teams connected and efficient from anywhere.",
+        desc: "Staff who work from home or travel still need email, files and meetings that just work. We set up Microsoft 365 or Google Workspace, video calls and secure access to office systems.",
         benefits: ["Microsoft 365 and Google Workspace deployment", "Virtual Desktop Infrastructure (VDI)", "Video conferencing and unified communications", "Endpoint security for remote devices"],
       },
     ],
-    cta: { title: "Secure your infrastructure today", text: "Let us assess your current setup and build a stronger, safer digital foundation.", button: "Get started" },
+    cta: { title: "Not sure how safe your setup is?", text: "We can look over your current systems and tell you plainly what needs fixing first.", button: "Ask for a check" },
   },
   {
     slug: "api-integration",
     path: "/services/api-integration",
     title: "API Integration",
-    short: "Payment gateways, third-party APIs, custom API development, and system interoperability.",
+    short: "Mobile money and card payments, links to other services, and APIs for your own systems.",
     intro:
-      "Seamlessly connect your systems, platforms, and payment gateways. API integration is at the heart of what we do, making your technology ecosystem work as one.",
+      "This is the work we do most. We connect your website, app or system to payment providers and other services, so data moves between them without anyone copying it by hand.",
     icon: Zap,
-    image: apiImg,
-    badge: "Core expertise",
+    badge: "Our main work",
     items: [
       { icon: CreditCard, label: "Payment Gateway Integrations" },
       { icon: Plug, label: "Third-Party API Connections" },
@@ -132,39 +125,38 @@ export const services: Service[] = [
       {
         icon: CreditCard,
         title: "Payment Gateway Integrations",
-        desc: "We connect your platforms with leading payment providers including Airtel Money, TNM Mpamba, Visa, Mastercard, PayPal, Stripe, and local banking APIs. Our integrations ensure secure, PCI-compliant transactions with real-time processing and comprehensive reconciliation systems.",
+        desc: "We connect your platform to Airtel Money, TNM Mpamba, Visa, Mastercard, PayPal, Stripe and local bank APIs, so customers can pay the way they prefer. We also build the records that let your accounts team match every payment.",
         benefits: ["Mobile money integration (Airtel, TNM)", "International payment gateways (Stripe, PayPal)", "PCI DSS compliance implementation", "Transaction monitoring and reconciliation dashboards"],
       },
       {
         icon: Plug,
         title: "Third-Party API Connections",
-        desc: "Extend your platform's capabilities by connecting with third-party services, from social media platforms and messaging services to logistics providers and government databases. We handle authentication, rate limiting, error handling, and data mapping for reliable integrations.",
+        desc: "Send SMS and chat messages from your system, pull in delivery tracking, or link to government systems. We take care of the logins, limits and error handling that make these links break when done in a hurry.",
         benefits: ["Social media and messaging API integration", "Logistics and shipping provider connections", "Government and regulatory system integrations", "OAuth 2.0 and secure authentication flows"],
       },
       {
         icon: Code,
         title: "Custom API Development",
-        desc: "We design and build RESTful and GraphQL APIs that serve as the communication backbone for your digital ecosystem. Our APIs are documented, versioned, secured, and built to handle enterprise-scale traffic with comprehensive monitoring.",
+        desc: "When partners or your own apps need to talk to your system, we build the API for it, write the documentation, and keep it secure and monitored.",
         benefits: ["RESTful and GraphQL API design", "OpenAPI/Swagger documentation", "API versioning and lifecycle management", "Rate limiting, caching, and load balancing"],
       },
       {
         icon: RefreshCw,
         title: "System Interoperability",
-        desc: "Break down data silos by connecting legacy systems with modern applications. We create middleware solutions, message queues, and data transformation pipelines that enable seamless communication between disparate systems, no matter how old or new they are.",
+        desc: "Older systems often hold the data your newer ones need. We build the link between them, so records stay in step and nobody has to type the same thing twice.",
         benefits: ["Legacy system modernization bridges", "Message queue implementation (RabbitMQ, Kafka)", "Data transformation and ETL pipelines", "Real-time synchronization across platforms"],
       },
     ],
-    cta: { title: "Need an integration?", text: "Tell us what systems you need connected and we'll architect the right integration solution.", button: "Discuss your project" },
+    cta: { title: "Need two systems connected?", text: "Tell us what you're using and what should talk to what. We'll tell you how we'd do it.", button: "Discuss your project" },
   },
   {
     slug: "systems-hardware",
     path: "/services/systems-hardware",
     title: "Systems & Hardware",
-    short: "IoT automation, inverter and UPS installation, CCTV and access control, and IT hardware servicing.",
+    short: "Sensors and automation, inverters and UPS, CCTV and door access, and computer repairs.",
     intro:
-      "From IoT automation to security systems and IT equipment, we provide the physical technology layer that keeps your business operational and secure.",
+      "We supply and install the equipment on site: backup power for blackouts, cameras and door locks, sensors, and the computers and printers your staff use every day.",
     icon: Cpu,
-    image: hardwareImg,
     items: [
       { icon: Cpu, label: "IoT Smart Systems & Automation" },
       { icon: BatteryCharging, label: "Inverter & UPS Installation" },
@@ -175,29 +167,29 @@ export const services: Service[] = [
       {
         icon: Cpu,
         title: "IoT Smart Systems & Automation",
-        desc: "Transform your facilities with intelligent IoT solutions that monitor, control, and optimize your environment in real time. From smart building automation to industrial IoT deployments, we design end-to-end systems that reduce costs, improve efficiency, and provide actionable insights.",
+        desc: "Sensors that watch temperature, humidity or machine status, and send you an alert when something is off. We install them in offices, stores and factories, with a screen that shows the readings.",
         benefits: ["Smart building management systems", "Environmental monitoring (temperature, humidity, air quality)", "Industrial sensor networks and SCADA integration", "Automated alerts and real-time dashboards"],
       },
       {
         icon: BatteryCharging,
         title: "Inverter & UPS Installation",
-        desc: "Protect your critical systems from power disruptions with professional inverter and UPS solutions. We assess your power requirements, recommend optimal equipment, and handle complete installation, configuration, and ongoing maintenance to ensure uninterrupted operations.",
+        desc: "Power cuts shouldn't stop your business. We work out what needs to stay on, recommend the right inverter, UPS or solar setup, install it, and come back to service the batteries.",
         benefits: ["Power audit and load assessment", "Commercial and industrial UPS systems", "Solar inverter installation and integration", "Preventive maintenance and battery replacement programs"],
       },
       {
         icon: Camera,
         title: "CCTV & Access Control",
-        desc: "Secure your premises with state-of-the-art surveillance and access control systems. We design, install, and maintain comprehensive security solutions with remote viewing capabilities, motion detection, and integration with existing security infrastructure.",
+        desc: "Cameras you can watch from your phone, and doors that open with a card or fingerprint. We plan where everything goes, install it, and link it to any alarm you already have.",
         benefits: ["HD and 4K IP camera systems", "Biometric and card-based access control", "Remote monitoring via mobile and web apps", "Integration with alarm and fire safety systems"],
       },
       {
         icon: Wrench,
         title: "IT Hardware & Servicing",
-        desc: "Keep your IT infrastructure running at peak performance with our hardware procurement and servicing solutions. We supply, install, configure, and maintain computers, servers, printers, networking equipment, and other IT hardware for businesses of all sizes.",
+        desc: "We supply, set up and repair computers, servers, printers and network equipment, and can look after them on a regular schedule so problems get caught early.",
         benefits: ["Hardware procurement and vendor management", "Server setup and rack installation", "Preventive maintenance schedules", "On-site and remote technical support"],
       },
     ],
-    cta: { title: "Power and protect your premises", text: "Tell us about your site and we'll recommend the right systems and hardware.", button: "Talk to us" },
+    cta: { title: "Planning equipment for a site?", text: "Tell us about the building and what you need. We'll recommend what to buy and give you a price.", button: "Talk to us" },
   },
   {
     slug: "solar-cameras",
@@ -205,7 +197,7 @@ export const services: Service[] = [
     title: "Solar-Powered Cameras",
     short: "6K solar-powered security cameras with SIM connectivity and remote viewing on your phone.",
     intro:
-      "Secure your home or business with reliable, high-definition surveillance, with no electricity required. Powered by solar and connected via SIM, monitor your property anytime, anywhere from your smartphone.",
+      "A security camera that runs on its own solar panel and connects through a SIM card, so it works where there's no power or Wi-Fi. You watch it live on your phone.",
     icon: Sun,
     image: solarImg,
     badge: "New",
@@ -216,7 +208,7 @@ export const services: Service[] = [
       { icon: Smartphone, label: "Remote Viewing via Mobile App" },
     ],
     features: [],
-    cta: { title: "Ready to secure your property?", text: "Get in touch to order your EasyTech Solar-Powered 6K Security Camera today.", button: "Order a camera" },
+    cta: { title: "Ready to secure your property?", text: "Call or message us to order. We'll install it, set up the app on your phone and show you how it works.", button: "Order a camera" },
   },
 ];
 

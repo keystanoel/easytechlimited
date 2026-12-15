@@ -10,7 +10,7 @@ import OtherServices from "@/components/OtherServices";
 import { serviceBySlug } from "@/content/services";
 
 const features = [
-  { icon: Camera, title: "6K Ultra HD resolution", desc: "Crystal-clear video quality for day and night monitoring." },
+  { icon: Camera, title: "6K Ultra HD resolution", desc: "Sharp, detailed video, day and night." },
   { icon: Sun, title: "100% solar powered", desc: "Operates using the included solar panel, so no electricity connection is required." },
   { icon: Smartphone, title: "Remote viewing anywhere", desc: "View live footage from your smartphone via the V380 app, from anywhere in the world." },
   { icon: Signal, title: "SIM card connectivity", desc: "The camera uses a SIM card for internet access and works with mobile data from your preferred network." },
