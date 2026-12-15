@@ -1,128 +1,101 @@
-import { useState, FormEvent } from "react";
-import { motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 import Layout from "@/components/Layout";
+import PageHero from "@/components/PageHero";
+import { company } from "@/content/company";
+import { services } from "@/content/services";
+import { buildMailto } from "@/lib/mailto";
+
+const channels = [
+  { icon: Phone, label: "Call us", value: company.phoneDisplay, href: company.phoneHref },
+  { icon: Mail, label: "Email us", value: company.email, href: `mailto:${company.email}` },
+  { icon: MapPin, label: "Visit us", value: company.location },
+];
 
 const Contact = () => {
-  const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      toast({
-        title: "Message Sent!",
-        description: "We'll get back to you within 24 hours.",
-      });
-      (e.target as HTMLFormElement).reset();
-    }, 1000);
+    const d = new FormData(e.currentTarget);
+    const get = (k: string) => String(d.get(k) ?? "").trim();
+    window.location.href = buildMailto({
+      name: get("name"),
+      email: get("email"),
+      phone: get("phone"),
+      topic: get("topic"),
+      message: get("message"),
+    });
+    setSent(true);
   };
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="bg-navy-gradient py-32 md:py-40 text-center px-6">
-        <div className="container mx-auto">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-primary font-heading text-sm uppercase tracking-widest mb-3">
-            Contact Us
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl md:text-5xl font-heading font-bold text-navy-foreground mb-4"
-          >
-            Get In Touch
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-navy-foreground/70 max-w-xl mx-auto text-lg"
-          >
-            Ready to start your digital transformation? We'd love to hear from you.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero eyebrow="Contact us" title="Get in touch" intro="Ready to start your digital transformation? Call, email, or send us a message and we'll get back to you." />
 
-      <section className="section-padding bg-background">
-        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12">
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-2 space-y-8"
-          >
+      <section className="section bg-mist">
+        <div className="container grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="space-y-4">
+            {channels.map((c) => {
+              const inner = (
+                <>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-light">
+                    <c.icon size={20} className="text-brand" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-sm text-muted">{c.label}</span>
+                    <span className="block font-heading text-lg font-semibold break-all">{c.value}</span>
+                  </span>
+                </>
+              );
+              return c.href ? (
+                <a key={c.label} href={c.href} className="card p-5 flex items-center gap-4 hover:border-brand/50 transition">{inner}</a>
+              ) : (
+                <div key={c.label} className="card p-5 flex items-center gap-4">{inner}</div>
+              );
+            })}
+          </div>
+
+          <form onSubmit={onSubmit} className="card p-6 md:p-9 space-y-5" aria-describedby="form-note">
+            <h2 className="text-2xl font-bold">Send us a message</h2>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium mb-1.5">Your name</label>
+                <input id="name" name="name" required autoComplete="name" className="field" />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium mb-1.5">Email</label>
+                <input id="email" name="email" type="email" required autoComplete="email" className="field" />
+              </div>
+              <div>
+                <label htmlFor="phone" className="block text-sm font-medium mb-1.5">Phone <span className="text-muted font-normal">(optional)</span></label>
+                <input id="phone" name="phone" type="tel" autoComplete="tel" className="field" />
+              </div>
+              <div>
+                <label htmlFor="topic" className="block text-sm font-medium mb-1.5">What do you need?</label>
+                <select id="topic" name="topic" className="field" defaultValue="General enquiry">
+                  <option>General enquiry</option>
+                  {services.map((s) => <option key={s.slug}>{s.title}</option>)}
+                  <option>IT consulting</option>
+                </select>
+              </div>
+            </div>
             <div>
-              <h2 className="font-heading font-bold text-2xl text-foreground mb-2">Easy Technologies Limited</h2>
-              <p className="text-muted-foreground leading-relaxed">
-                Premier consultancy firm delivering innovative technology solutions in Malawi and beyond.
+              <label htmlFor="message" className="block text-sm font-medium mb-1.5">Message</label>
+              <textarea id="message" name="message" rows={6} required className="field" placeholder="Tell us about your project" />
+            </div>
+            <button type="submit" className="btn-primary w-full sm:w-auto">Send message <Send size={16} aria-hidden /></button>
+            <p id="form-note" className="text-sm text-muted">
+              This opens your email app with your message ready to send to {company.email}.
+            </p>
+            {sent && (
+              <p role="status" className="rounded-lg bg-brand-light p-4 text-[15px]">
+                Your email app should now be open with your message. Press send there to reach us. If nothing opened, email{" "}
+                <a href={`mailto:${company.email}`} className="font-semibold text-brand underline">{company.email}</a> or call{" "}
+                <a href={company.phoneHref} className="font-semibold text-brand underline">{company.phoneDisplay}</a>.
               </p>
-            </div>
-
-            <div className="space-y-5">
-              {[
-                { icon: MapPin, label: "Location", value: "Lilongwe, Malawi" },
-                { icon: Mail, label: "Email", value: "info.easytech@yahoo.com", href: "mailto:info.easytech@yahoo.com" },
-                { icon: Phone, label: "Phone", value: "(+265) 884199870", href: "tel:+265884199870" },
-              ].map((item) => (
-                <div key={item.label} className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center shrink-0">
-                    <item.icon size={18} className="text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{item.label}</p>
-                    {item.href ? (
-                      <a href={item.href} className="text-foreground font-medium hover:text-primary transition-colors">
-                        {item.value}
-                      </a>
-                    ) : (
-                      <p className="text-foreground font-medium">{item.value}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-3"
-          >
-            <form onSubmit={handleSubmit} className="p-8 rounded-xl border border-border bg-card space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-card-foreground mb-1.5 block">Name</label>
-                  <Input placeholder="Your name" required />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-card-foreground mb-1.5 block">Email</label>
-                  <Input type="email" placeholder="you@example.com" required />
-                </div>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-card-foreground mb-1.5 block">Subject</label>
-                <Input placeholder="How can we help?" required />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-card-foreground mb-1.5 block">Message</label>
-                <Textarea placeholder="Tell us about your project..." rows={5} required />
-              </div>
-              <Button type="submit" size="lg" disabled={loading} className="w-full gap-2">
-                {loading ? "Sending..." : "Send Message"} <Send size={16} />
-              </Button>
-            </form>
-          </motion.div>
+            )}
+          </form>
         </div>
       </section>
     </Layout>

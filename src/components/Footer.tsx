@@ -1,82 +1,55 @@
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin } from "lucide-react";
-import logo from "@/assets/logo.png";
+import Logo from "./Logo";
+import { company } from "@/content/company";
+import { services } from "@/content/services";
 
-const Footer = () => {
-  return (
-    <footer className="bg-navy text-navy-foreground">
-      <div className="container mx-auto section-padding pb-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-12">
-          {/* Brand */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center mb-4">
-              <img src={logo} alt="Easy Technologies Logo" className="h-10 rounded-md object-contain" />
-            </div>
-            <p className="text-navy-foreground/60 text-sm leading-relaxed">
-              Premier consultancy firm specializing in technology solutions and expert API integrations.
-            </p>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-heading font-semibold mb-4 text-sm uppercase tracking-wider text-navy-foreground/40">Navigation</h4>
-            <div className="space-y-2">
-              {[
-                { label: "Home", path: "/" },
-                { label: "About", path: "/about" },
-                { label: "Services", path: "/services" },
-                { label: "Contact", path: "/contact" },
-              ].map((link) => (
-                <Link key={link.path} to={link.path} className="block text-sm text-navy-foreground/60 hover:text-primary transition-colors">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Services */}
-          <div>
-            <h4 className="font-heading font-semibold mb-4 text-sm uppercase tracking-wider text-navy-foreground/40">Services</h4>
-            <div className="space-y-2">
-              {[
-                { label: "Software & Data", path: "/services/software-data" },
-                { label: "Infrastructure & Security", path: "/services/infrastructure-security" },
-                { label: "API Integration", path: "/services/api-integration" },
-                { label: "Systems & Hardware", path: "/services/systems-hardware" },
-              ].map((link) => (
-                <Link key={link.path} to={link.path} className="block text-sm text-navy-foreground/60 hover:text-primary transition-colors">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="font-heading font-semibold mb-4 text-sm uppercase tracking-wider text-navy-foreground/40">Contact</h4>
-            <div className="space-y-3 text-sm text-navy-foreground/60">
-              <div className="flex items-center gap-2">
-                <MapPin size={14} className="text-primary shrink-0" />
-                <span>Lilongwe, Malawi</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail size={14} className="text-primary shrink-0" />
-                <a href="mailto:info.easytech@yahoo.com" className="hover:text-primary transition-colors break-all">info.easytech@yahoo.com</a>
-              </div>
-              <div className="flex items-center gap-2">
-                <Phone size={14} className="text-primary shrink-0" />
-                <a href="tel:+265884199870" className="hover:text-primary transition-colors">(+265) 884199870</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-navy-foreground/10 pt-8 text-center text-sm text-navy-foreground/40">
-          © {new Date().getFullYear()} Easy Technologies Limited. All rights reserved.
-        </div>
+const Footer = () => (
+  <footer className="bg-navy text-white/70">
+    <div className="container py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.3fr]">
+      <div>
+        <Logo className="h-8 w-auto mb-4" />
+        <p className="text-sm leading-relaxed max-w-xs">
+          Premier consultancy firm specializing in technology solutions and expert API integrations.
+        </p>
       </div>
-    </footer>
-  );
-};
+
+      <div>
+        <h2 className="text-white text-sm font-semibold mb-4">Company</h2>
+        <ul className="space-y-2.5 text-sm">
+          <li><Link to="/" className="hover:text-white">Home</Link></li>
+          <li><Link to="/about" className="hover:text-white">About us</Link></li>
+          <li><Link to="/services" className="hover:text-white">Services</Link></li>
+          <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 className="text-white text-sm font-semibold mb-4">Services</h2>
+        <ul className="space-y-2.5 text-sm">
+          {services.map((s) => (
+            <li key={s.slug}><Link to={s.path} className="hover:text-white">{s.title}</Link></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h2 className="text-white text-sm font-semibold mb-4">Contact</h2>
+        <ul className="space-y-3 text-sm">
+          <li className="flex gap-3"><MapPin size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />{company.location}</li>
+          <li className="flex gap-3"><Mail size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />
+            <a href={`mailto:${company.email}`} className="hover:text-white break-all">{company.email}</a></li>
+          <li className="flex gap-3"><Phone size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />
+            <a href={company.phoneHref} className="hover:text-white">{company.phoneDisplay}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div className="border-t border-white/10">
+      <div className="container py-6 text-xs text-white/50">
+        © {new Date().getFullYear()} {company.name}. All rights reserved.
+      </div>
+    </div>
+  </footer>
+);
 
 export default Footer;

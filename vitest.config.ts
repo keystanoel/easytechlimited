@@ -4,11 +4,13 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
+  define: { __PREVIEW__: "false" },
   test: {
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    environmentOptions: { jsdom: { url: "http://localhost/" } },
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },

@@ -1,53 +1,40 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import Index from "./pages/Index";
-import About from "./pages/About";
-import Services from "./pages/Services";
-import SoftwareData from "./pages/services/SoftwareData";
-import InfrastructureSecurity from "./pages/services/InfrastructureSecurity";
-import ApiIntegration from "./pages/services/ApiIntegration";
-import SystemsHardware from "./pages/services/SystemsHardware";
-import SolarCameras from "./pages/services/SolarCameras";
-import Contact from "./pages/Contact";
-import NotFound from "./pages/NotFound";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { routes, notFoundMeta } from "@/routes";
+import NotFound from "@/pages/NotFound";
+import { company } from "@/content/company";
 
-const queryClient = new QueryClient();
+const setMeta = (selector: string, attr: string, value: string) => {
+  const el = document.head.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+};
 
-const ScrollToTop = () => {
+/** Keeps the title, description and canonical link in step with the page as people click around. */
+const RouteEffects = () => {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    const route = routes.find((r) => r.path === pathname);
+    const meta = route?.meta ?? notFoundMeta;
+    document.title = meta.title;
+    setMeta('meta[name="description"]', "content", meta.description);
+    setMeta('meta[property="og:title"]', "content", meta.title);
+    setMeta('meta[property="og:description"]', "content", meta.description);
+    setMeta('link[rel="canonical"]', "href", company.url + (pathname === "/" ? "/" : pathname));
   }, [pathname]);
   return null;
 };
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/services/software-data" element={<SoftwareData />} />
-          <Route path="/services/infrastructure-security" element={<InfrastructureSecurity />} />
-          <Route path="/services/api-integration" element={<ApiIntegration />} />
-          <Route path="/services/systems-hardware" element={<SystemsHardware />} />
-          <Route path="/services/solar-cameras" element={<SolarCameras />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <>
+    <RouteEffects />
+    <Routes>
+      {routes.map((r) => (
+        <Route key={r.path} path={r.path} element={r.element} />
+      ))}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </>
 );
 
 export default App;
