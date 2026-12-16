@@ -37,8 +37,10 @@ const Footer = () => (
         <h2 className="text-white text-sm font-semibold mb-4">Contact</h2>
         <ul className="space-y-3 text-sm">
           <li className="flex gap-3"><MapPin size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />{company.location}</li>
-          <li className="flex gap-3"><Mail size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />
-            <a href={`mailto:${company.email}`} className="hover:text-white break-all">{company.email}</a></li>
+          {company.emails.map((email) => (
+            <li key={email} className="flex gap-3"><Mail size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />
+              <a href={`mailto:${email}`} className="hover:text-white break-all">{email}</a></li>
+          ))}
           <li className="flex gap-3"><Phone size={17} className="text-brand-glow shrink-0 mt-0.5" aria-hidden />
             <a href={company.phoneHref} className="hover:text-white">{company.phoneDisplay}</a></li>
         </ul>

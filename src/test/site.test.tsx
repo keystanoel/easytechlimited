@@ -45,10 +45,18 @@ describe("pages", () => {
   });
 });
 
+describe("contact details", () => {
+  it.each(routes.map((r) => r.path))("%s shows both email addresses", (path) => {
+    const out = html(path);
+    expect(out).toContain('href="mailto:info@easytechlimited.com"');
+    expect(out).toContain('href="mailto:info.easytech@yahoo.com"');
+  });
+});
+
 describe("contact form", () => {
   it("addresses the email to EasyTech with the visitor's details", () => {
     const url = buildMailto({ name: "Chikondi", email: "c@example.com", phone: "", topic: "API Integration", message: "Hello" });
-    expect(url.startsWith("mailto:info.easytech@yahoo.com?subject=Website%20enquiry%3A%20API%20Integration")).toBe(true);
+    expect(url.startsWith("mailto:info@easytechlimited.com,info.easytech@yahoo.com?subject=Website%20enquiry%3A%20API%20Integration")).toBe(true);
     expect(decodeURIComponent(url)).toContain("Name: Chikondi");
     expect(decodeURIComponent(url)).not.toContain("Phone:");
   });

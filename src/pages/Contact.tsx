@@ -8,7 +8,7 @@ import { buildMailto } from "@/lib/mailto";
 
 const channels = [
   { icon: Phone, label: "Call us", value: company.phoneDisplay, href: company.phoneHref },
-  { icon: Mail, label: "Email us", value: company.email, href: `mailto:${company.email}` },
+  ...company.emails.map((email) => ({ icon: Mail, label: "Email us", value: email, href: `mailto:${email}` })),
   { icon: MapPin, label: "Visit us", value: company.location },
 ];
 
@@ -49,9 +49,9 @@ const Contact = () => {
                 </>
               );
               return c.href ? (
-                <a key={c.label} href={c.href} className="card p-5 flex items-center gap-4 hover:border-brand/50 transition">{inner}</a>
+                <a key={c.value} href={c.href} className="card p-5 flex items-center gap-4 hover:border-brand/50 transition">{inner}</a>
               ) : (
-                <div key={c.label} className="card p-5 flex items-center gap-4">{inner}</div>
+                <div key={c.value} className="card p-5 flex items-center gap-4">{inner}</div>
               );
             })}
           </div>
@@ -86,12 +86,17 @@ const Contact = () => {
             </div>
             <button type="submit" className="btn-primary w-full sm:w-auto">Send message <Send size={16} aria-hidden /></button>
             <p id="form-note" className="text-sm text-muted">
-              This opens your email app with your message ready to send to {company.email}.
+              This opens your email app with your message ready to send to {company.emails.join(" and ")}.
             </p>
             {sent && (
               <p role="status" className="rounded-lg bg-brand-light p-4 text-[15px]">
                 Your email app should now be open with your message. Press send there to reach us. If nothing opened, email{" "}
-                <a href={`mailto:${company.email}`} className="font-semibold text-brand underline">{company.email}</a> or call{" "}
+                {company.emails.map((email) => (
+                  <span key={email}>
+                    <a href={`mailto:${email}`} className="font-semibold text-brand underline break-all">{email}</a> or{" "}
+                  </span>
+                ))}
+                call{" "}
                 <a href={company.phoneHref} className="font-semibold text-brand underline">{company.phoneDisplay}</a>.
               </p>
             )}
