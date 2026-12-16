@@ -1,11 +1,12 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import App from "@/App";
 import { routes } from "@/routes";
 import ContactForm from "@/components/ContactForm";
 import { company } from "@/content/company";
 import { messageFor } from "@/content/enquiries";
+import { payments } from "@/content/payments";
 import { services } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
 
@@ -82,6 +83,7 @@ describe("sending from the page", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "c@example.com" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hello" } });
   };
+  const pick = (topic: string) => fireEvent.change(screen.getByLabelText("What do you need?"), { target: { value: topic } });
   const send = () => fireEvent.click(screen.getByRole("button", { name: /send message/i }));
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -92,7 +94,7 @@ describe("sending from the page", () => {
     const fetchMock = reply({ success: true });
     vi.stubGlobal("fetch", fetchMock);
     fill();
-    fireEvent.click(screen.getByLabelText("API Integration"));
+    pick("API Integration");
     send();
     expect(await screen.findByText("Message sent")).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0];
@@ -140,20 +142,30 @@ describe("sending from the page", () => {
 
   it("opens with the service chosen and a message written when coming from a service page", () => {
     render(<MemoryRouter initialEntries={["/contact?service=solar-cameras"]}><ContactForm /></MemoryRouter>);
-    expect(screen.getByLabelText("Solar-Powered Cameras")).toBeChecked();
+    expect(screen.getByLabelText("What do you need?")).toHaveValue("Solar-Powered Cameras");
     expect(screen.getByLabelText("Message")).toHaveValue(messageFor("Solar-Powered Cameras"));
+  });
+
+  it.each(payments.map((p) => [p.name, p] as const))("goes from %s on the home page to its own page, then to a written quote request", (_, p) => {
+    render(<MemoryRouter initialEntries={["/"]}><App /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("link", { name: p.name }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(p.name);
+    expect(screen.getByText("Coming soon on our portal")).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name: "Get a quote" }));
+    expect(screen.getByLabelText("What do you need?")).toHaveValue(p.topic);
+    expect(screen.getByLabelText("Message")).toHaveValue(p.message);
   });
 
   it("changes the prewritten message with the topic, but never replaces the visitor's own words", () => {
     render(<ContactForm />, { wrapper: MemoryRouter });
     const box = screen.getByLabelText("Message");
     for (const s of services) {
-      fireEvent.click(screen.getByLabelText(s.title));
+      pick(s.title);
       expect(messageFor(s.title)).not.toBe("");
       expect(box).toHaveValue(messageFor(s.title));
     }
     fireEvent.change(box, { target: { value: "My own words" } });
-    fireEvent.click(screen.getByLabelText("API Integration"));
+    pick("API Integration");
     expect(box).toHaveValue("My own words");
   });
 

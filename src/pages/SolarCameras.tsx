@@ -68,18 +68,18 @@ const SolarCameras = () => {
       {/* Price */}
       <section id="price" className="section bg-white scroll-mt-16">
         <div className="container grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl bg-navy text-white p-8 md:p-10 flex flex-col justify-between">
+          <div className="rounded-2xl bg-navy text-white p-6 sm:p-8 md:p-10 flex flex-col justify-between">
             <div>
               <p className="font-heading text-sm font-semibold text-brand-glow mb-3">Price</p>
-              <p className="font-heading text-5xl md:text-6xl font-bold">MWK 450,000</p>
+              <p className="font-heading text-[clamp(1.5rem,10.5vw,3rem)] md:text-6xl font-bold">MWK 450,000</p>
               <p className="mt-3 text-white/75 text-lg">All-inclusive package with installation and training.</p>
             </div>
             <Link to={contactPath(s.slug)} className="btn-primary mt-8 self-start">Order a camera <ArrowRight size={18} aria-hidden /></Link>
           </div>
-          <div className="card p-8 md:p-10">
+          <div className="card p-6 sm:p-8 md:p-10">
             <h2 className="text-2xl font-bold mb-5">Price includes</h2>
             <CheckList items={included} />
-            <p className="mt-6 rounded-xl bg-brand-light p-4 text-[15px]">
+            <p className="mt-6 rounded-xl bg-brand-light p-4 text-[0.9375rem]">
               <Signal className="inline w-4 h-4 text-brand mr-2 align-[-2px]" aria-hidden />
               <strong>Data bundle required.</strong> Because the camera streams live video to your phone, a SIM card with an active data bundle is required.
             </p>
@@ -97,7 +97,7 @@ const SolarCameras = () => {
               <div key={f.title} className="card p-6">
                 <f.icon className="w-8 h-8 text-brand mb-3" aria-hidden />
                 <h3 className="text-lg font-semibold mb-1.5">{f.title}</h3>
-                <p className="text-muted text-[15px] leading-relaxed">{f.desc}</p>
+                <p className="text-muted text-[0.9375rem] leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -111,7 +111,7 @@ const SolarCameras = () => {
           <h2 className="h-section">Two recording options</h2>
           <p className="mt-3 lead">Both options can be used at the same time.</p>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <div className="card p-8">
+            <div className="card p-6 sm:p-8">
               <Cloud className="w-9 h-9 text-brand mb-4" aria-hidden />
               <h3 className="text-xl font-bold mb-4">Option 1: Cloud recording</h3>
               <ol className="list-decimal pl-5 space-y-2 text-muted">
@@ -121,7 +121,7 @@ const SolarCameras = () => {
                 <li>View live footage and recordings from anywhere.</li>
               </ol>
             </div>
-            <div className="card p-8">
+            <div className="card p-6 sm:p-8">
               <HardDrive className="w-9 h-9 text-brand mb-4" aria-hidden />
               <h3 className="text-xl font-bold mb-4">Option 2: SD card recording</h3>
               <ol className="list-decimal pl-5 space-y-2 text-muted">
@@ -137,7 +137,7 @@ const SolarCameras = () => {
       {/* App setup + installation */}
       <section className="section bg-mist">
         <div className="container grid gap-6 lg:grid-cols-2">
-          <div className="card p-8 md:p-10">
+          <div className="card p-6 sm:p-8 md:p-10">
             <h2 className="text-2xl font-bold mb-6">Mobile app setup</h2>
             <ol className="space-y-4">
               {appSteps.map((step, i) => (
@@ -148,7 +148,7 @@ const SolarCameras = () => {
               ))}
             </ol>
           </div>
-          <div className="card p-8 md:p-10">
+          <div className="card p-6 sm:p-8 md:p-10">
             <h2 className="text-2xl font-bold mb-2">Installation by EasyTech</h2>
             <p className="text-muted mb-5">Our team handles everything end to end:</p>
             <CheckList items={installation} />

@@ -1,3 +1,4 @@
+import { payments } from "@/content/payments";
 import { services } from "@/content/services";
 
 /** The message already written in the contact form for each topic. Visitors can edit it before sending. */
@@ -16,14 +17,27 @@ const serviceMessages: Record<string, string> = {
 
 export const generalTopic = "General enquiry";
 
-export const topics: { title: string; message: string }[] = [
-  { title: generalTopic, message: "" },
-  ...services.map((s) => ({ title: s.title, message: serviceMessages[s.slug] ?? "" })),
+export type Topic = { title: string; message: string; slug?: string };
+
+const serviceTopics: Topic[] = services.map((s) => ({ slug: s.slug, title: s.title, message: serviceMessages[s.slug] ?? "" }));
+const paymentTopics: Topic[] = payments.map((p) => ({ slug: p.slug, title: p.topic, message: p.message }));
+
+/** The choices in the contact form, in the groups they are listed under. */
+export const topicGroups: { label?: string; topics: Topic[] }[] = [
+  { topics: [{ title: generalTopic, message: "" }] },
   {
-    title: "IT consulting",
-    message: "Hello EasyTech, I'd like advice on an IT project. Please contact me to arrange a time to talk.",
+    label: "Services",
+    topics: [
+      ...serviceTopics,
+      { title: "IT consulting", message: "Hello EasyTech, I'd like advice on an IT project. Please contact me to arrange a time to talk." },
+    ],
   },
+  { label: "Payments", topics: paymentTopics },
 ];
+
+const topics = topicGroups.flatMap((g) => g.topics);
+
+export const topicBySlug = (slug: string | null) => (slug ? topics.find((t) => t.slug === slug) : undefined);
 
 export const messageFor = (title: string) => topics.find((t) => t.title === title)?.message ?? "";
 
@@ -33,5 +47,5 @@ export const isPrewritten = (text: string) => !text.trim() || topics.some((t) =>
 /** The page shown after a message is sent. The same address is set as the Redirect URL at web3forms.com. */
 export const thankYouPath = "/contact/thankyou";
 
-/** Link to the contact form with a service already chosen. */
+/** Link to the contact form with a service or payment method already chosen. */
 export const contactPath = (slug?: string) => (slug ? `/contact?service=${slug}` : "/contact");

@@ -3,10 +3,15 @@ import type { Config } from "tailwindcss";
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
-    container: {
-      center: true,
-      padding: { DEFAULT: "1.25rem", sm: "1.5rem", lg: "2rem" },
-      screens: { "2xl": "1240px" },
+    screens: {
+      xs: "360px",
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1280px",
+      "2xl": "1536px",
+      /** Phones held sideways and windows shrunk to a strip. Last, so it wins over the widths above. */
+      short: { raw: "(max-height: 480px)" },
     },
     extend: {
       fontFamily: {
@@ -24,5 +29,6 @@ export default {
       maxWidth: { prose: "68ch" },
     },
   },
+  corePlugins: { container: false },
   plugins: [],
 } satisfies Config;

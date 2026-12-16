@@ -13,7 +13,7 @@ const links = [
 ];
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `font-heading text-[15px] font-medium transition-colors hover:text-white ${isActive ? "text-white" : "text-white/70"}`;
+  `font-heading text-[0.9375rem] font-medium transition-colors hover:text-white ${isActive ? "text-white" : "text-white/70"}`;
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -21,10 +21,10 @@ const Navbar = () => {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 bg-navy/95 backdrop-blur border-b border-white/10">
-      <nav className="container flex h-16 items-center justify-between gap-6" aria-label="Main">
-        <Link to="/" className="shrink-0" aria-label="EasyTech home">
-          <Logo className="h-7 sm:h-8 w-auto" />
+    <header className="sticky short:static top-0 z-50 bg-navy/95 backdrop-blur border-b border-white/10">
+      <nav className="container flex h-16 items-center justify-between gap-3 lg:gap-6" aria-label="Main">
+        <Link to="/" className="min-w-0 shrink" aria-label="EasyTech home">
+          <Logo className="h-auto max-h-8 w-[7.75rem] sm:w-[8.8rem]" />
         </Link>
 
         <div className="hidden lg:flex items-center gap-7">
@@ -44,7 +44,7 @@ const Navbar = () => {
 
         <button
           type="button"
-          className="lg:hidden -mr-2 p-2.5 text-white"
+          className="lg:hidden -mr-2 shrink-0 p-2.5 text-white"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -55,7 +55,7 @@ const Navbar = () => {
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="lg:hidden border-t border-white/10 bg-navy">
+        <div id="mobile-menu" className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-navy">
           <div className="container py-4 flex flex-col">
             {links.map((l) => (
               <NavLink
@@ -69,7 +69,7 @@ const Navbar = () => {
                 {l.label}
               </NavLink>
             ))}
-            <div className="grid grid-cols-2 gap-3 pt-5">
+            <div className="grid gap-3 pt-5 xs:grid-cols-2">
               <a href={company.phoneHref} className="btn-outline"><Phone size={16} aria-hidden /> Call us</a>
               <Link to="/contact" className="btn-primary">Get a quote</Link>
             </div>

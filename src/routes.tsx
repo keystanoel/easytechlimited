@@ -7,6 +7,8 @@ import SolarCameras from "@/pages/SolarCameras";
 import Contact from "@/pages/Contact";
 import ThankYou from "@/pages/ThankYou";
 import { thankYouPath } from "@/content/enquiries";
+import PaymentDetail from "@/pages/PaymentDetail";
+import { payments } from "@/content/payments";
 import { services } from "@/content/services";
 
 export type PageMeta = { title: string; description: string };
@@ -58,6 +60,14 @@ export const routes: AppRoute[] = [
         "EasyTech V380 solar-powered 6K security camera with SIM connectivity and phone viewing. MWK 450,000 including installation, setup and training.",
     },
   },
+  ...payments.map((p) => ({
+    path: p.path,
+    element: <PaymentDetail slug={p.slug} />,
+    meta: {
+      title: `${p.name} Payment Integration` + suffix,
+      description: `${p.intro} Ask EasyTech in Lilongwe, Malawi for a quote.`,
+    },
+  })),
   {
     path: "/contact",
     element: <Contact />,

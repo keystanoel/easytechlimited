@@ -17,7 +17,7 @@ const ThankYou = () => {
     <Layout>
       <section className="section bg-mist">
         <div className="container max-w-2xl">
-          <div className="card p-8 text-center shadow-xl shadow-navy/5 md:p-12">
+          <div className="card p-5 sm:p-8 text-center shadow-xl shadow-navy/5 md:p-12">
             <span className="sent-tick mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-600">
               <Check size={40} strokeWidth={3} className="text-white" aria-hidden />
             </span>
@@ -31,9 +31,9 @@ const ThankYou = () => {
               <Link to="/" className="btn-primary">Back to home</Link>
               <Link to="/services" className="btn-outline-dark">See our services</Link>
             </div>
-            <p className="mt-8 text-[15px] text-muted">
+            <p className="mt-8 text-[0.9375rem] text-muted">
               Need us sooner? Call{" "}
-              <a href={company.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-brand underline whitespace-nowrap">
+              <a href={company.phoneHref} className="inline-flex items-center gap-1.5 font-semibold text-brand underline">
                 <Phone size={15} aria-hidden />{company.phoneDisplay}
               </a>
             </p>

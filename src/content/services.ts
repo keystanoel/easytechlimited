@@ -112,9 +112,8 @@ export const services: Service[] = [
     title: "API Integration",
     short: "Mobile money and card payments, links to other services, and APIs for your own systems.",
     intro:
-      "This is the work we do most. We connect your website, app or system to payment providers and other services, so data moves between them without anyone copying it by hand.",
+      "We connect your website, app or system to payment providers and other services, so data moves between them without anyone copying it by hand.",
     icon: Zap,
-    badge: "Our main work",
     items: [
       { icon: CreditCard, label: "Payment Gateway Integrations" },
       { icon: Plug, label: "Third-Party API Connections" },

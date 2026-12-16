@@ -1,24 +1,20 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Phone, CheckCircle2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CtaBand from "@/components/CtaBand";
 import { contactPath } from "@/content/enquiries";
+import { payments } from "@/content/payments";
 import { services } from "@/content/services";
 import { company } from "@/content/company";
 import { commitments } from "@/content/commitments";
 import solarImg from "@/assets/services-solar-camera.webp";
 
-const partners = ["Airtel Money", "TNM Mpamba", "Visa", "Mastercard", "PayPal", "Stripe"];
-
 const Home = () => (
   <Layout>
     {/* Hero */}
     <section className="relative overflow-hidden bg-navy bg-dots text-white">
-      <div className="relative container py-20 sm:py-24 md:py-32">
-        <p className="font-heading text-sm font-semibold text-brand-glow mb-4 flex items-center gap-2">
-          <MapPin size={16} aria-hidden /> Easy Technologies Limited · Lilongwe, Malawi
-        </p>
-        <h1 className="text-white text-[40px] leading-[1.05] sm:text-6xl md:text-7xl font-bold max-w-3xl">
+      <div className="relative container py-14 sm:py-20 md:py-28 short:py-10">
+        <h1 className="text-white text-[clamp(1.75rem,11vw,2.5rem)] leading-[1.05] sm:text-6xl md:text-7xl font-bold max-w-3xl">
           IT work for Malawian businesses, done properly
         </h1>
         <p className="mt-6 max-w-xl text-lg md:text-xl text-white/80 leading-relaxed">
@@ -30,10 +26,18 @@ const Home = () => (
         </div>
       </div>
       <div className="relative border-t border-white/10 bg-navy/70">
-        <div className="container py-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
-          <span className="text-white font-medium">Payments we connect to:</span>
-          {partners.map((p) => <span key={p}>{p}</span>)}
-        </div>
+        <nav aria-label="Payments we connect to" className="container flex flex-col gap-x-6 gap-y-3 py-5 lg:flex-row lg:items-center">
+          <p className="shrink-0 font-medium">Payments we connect to:</p>
+          <ul className="grid gap-2 xs:grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-wrap">
+            {payments.map((p) => (
+              <li key={p.slug}>
+                <Link to={p.path} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 px-3.5 text-[0.9375rem] text-white/85 transition-colors hover:border-brand-glow hover:bg-white/10 hover:text-white">
+                  <p.icon size={17} className="shrink-0 text-brand-glow" aria-hidden /> {p.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
 
@@ -42,8 +46,7 @@ const Home = () => (
       <div className="container">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
           <div className="max-w-2xl">
-            <p className="eyebrow">What we do</p>
-            <h2 className="h-section">Five kinds of work we take on</h2>
+            <h2 className="h-section">We are experts in</h2>
           </div>
           <Link to="/services" className="btn-outline-dark self-start md:self-auto">All services <ArrowRight size={17} aria-hidden /></Link>
         </div>
@@ -58,7 +61,7 @@ const Home = () => (
                   {s.badge && <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand">{s.badge}</span>}
                 </div>
                 <h3 className="text-xl font-semibold mb-2">{s.title}</h3>
-                <p className="text-muted text-[15px] leading-relaxed flex-1">{s.short}</p>
+                <p className="text-muted text-[0.9375rem] leading-relaxed flex-1">{s.short}</p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
                   Learn more <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" aria-hidden />
                 </span>
@@ -67,7 +70,7 @@ const Home = () => (
           ))}
           <div className="card p-6 bg-mist border-dashed flex flex-col justify-center">
             <h3 className="text-xl font-semibold mb-2">Not sure what you need?</h3>
-            <p className="text-muted text-[15px] mb-5">Tell us the problem. We'll suggest what to fix first and what it will cost.</p>
+            <p className="text-muted text-[0.9375rem] mb-5">Tell us the problem. We'll suggest what to fix first and what it will cost.</p>
             <Link to="/contact" className="btn-primary self-start">Ask us</Link>
           </div>
         </div>
@@ -89,7 +92,7 @@ const Home = () => (
           <div className="mt-8 flex flex-wrap items-end gap-x-8 gap-y-4">
             <div>
               <p className="text-sm text-white/60">All-inclusive price</p>
-              <p className="font-heading text-4xl md:text-5xl font-bold text-white">MWK 450,000</p>
+              <p className="font-heading text-[clamp(1.5rem,10vw,2.25rem)] md:text-5xl font-bold text-white">MWK 450,000</p>
             </div>
             <ul className="text-sm text-white/80 space-y-1.5">
               {["Camera and solar panel", "Professional installation and setup", "App setup and training"].map((i) => (

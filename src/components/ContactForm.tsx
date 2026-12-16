@@ -3,8 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, LoaderCircle, Send } from "lucide-react";
 import ResultDialog from "./ResultDialog";
 import { company } from "@/content/company";
-import { generalTopic, isPrewritten, messageFor, thankYouPath, topics } from "@/content/enquiries";
-import { serviceBySlug } from "@/content/services";
+import { generalTopic, isPrewritten, messageFor, thankYouPath, topicBySlug, topicGroups } from "@/content/enquiries";
 import { buildMailto } from "@/lib/mailto";
 import { MESSAGE_MAX, SendError, sendEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/sendEnquiry";
 
@@ -41,12 +40,12 @@ const ContactForm = () => {
     setErrors((e) => ({ ...e, message: undefined }));
   };
 
-  // Arriving from a service page (/contact?service=...) chooses that service and goes straight to the form.
+  // Arriving from a service or payment page (/contact?service=...) chooses that topic and goes straight to the form.
   const { search } = useLocation();
   useEffect(() => {
-    const service = serviceBySlug(new URLSearchParams(search).get("service") ?? "");
-    if (!service) return;
-    chooseTopic(service.title);
+    const topic = topicBySlug(new URLSearchParams(search).get("service"));
+    if (!topic) return;
+    chooseTopic(topic.title);
     formRef.current?.scrollIntoView?.({ block: "start" });
   }, [search]);
 
@@ -74,7 +73,7 @@ const ContactForm = () => {
     onBlur: () => check(key),
     "aria-invalid": errors[key] ? true : undefined,
     "aria-describedby": errors[key] ? `${key}-error` : undefined,
-    className: `field ${errors[key] ? "!border-red-600" : ""}`,
+    className: `field ${key === "message" ? "min-h-[13rem] sm:min-h-0" : ""} ${errors[key] ? "!border-red-600" : ""}`,
   });
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -104,40 +103,33 @@ const ContactForm = () => {
 
   return (
     <>
-      <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending} className="card scroll-mt-24 p-6 md:p-9 shadow-xl shadow-navy/5">
-        <h2 className="text-2xl font-bold">Send us a message</h2>
-        <p className="mt-2 text-muted">Fill this in and it comes straight to our inbox.</p>
+      <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending} className="card scroll-mt-24 p-5 sm:p-6 shadow-xl shadow-navy/5">
+        <h2 className="text-xl font-bold">Send us a message</h2>
+        <p className="mt-1 text-[0.9375rem] text-muted">Fill this in and it comes straight to our inbox.</p>
 
-        <fieldset disabled={sending} className="mt-7 min-w-0 space-y-6 transition-opacity disabled:opacity-60">
-          <fieldset className="min-w-0">
-            <legend className="text-sm font-medium mb-2.5">What do you need?</legend>
-            <div className="flex flex-wrap gap-2">
-              {topics.map(({ title: t }) => (
-                <label key={t} className="cursor-pointer">
-                  <input type="radio" name="topic" value={t} checked={form.topic === t} onChange={() => chooseTopic(t)} className="peer sr-only" />
-                  <span className="inline-flex min-h-[42px] items-center rounded-full border border-line px-3 text-sm sm:px-4 sm:text-[15px] transition-colors hover:border-brand peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-glow">
-                    {t}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <Field id="name" label="Your name" error={errors.name}>
-            <input {...inputProps("name")} onChange={(e) => set("name", e.target.value)} required autoComplete="name" maxLength={100} />
-          </Field>
-
-          <div className="grid gap-6 sm:grid-cols-2">
+        <fieldset disabled={sending} className="mt-5 min-w-0 space-y-4 transition-opacity disabled:opacity-60">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="name" label="Your name" error={errors.name}>
+              <input {...inputProps("name")} onChange={(e) => set("name", e.target.value)} required autoComplete="name" maxLength={100} />
+            </Field>
             <Field id="email" label="Email" error={errors.email}>
               <input {...inputProps("email")} onChange={(e) => set("email", e.target.value)} type="email" required autoComplete="email" maxLength={200} />
             </Field>
             <Field id="phone" label="Phone" optional error={errors.phone}>
               <input {...inputProps("phone")} onChange={(e) => set("phone", e.target.value)} type="tel" autoComplete="tel" maxLength={30} />
             </Field>
+            <Field id="topic" label="What do you need?">
+              <select id="topic" name="topic" value={form.topic} onChange={(e) => chooseTopic(e.target.value)} className="field field-select">
+                {topicGroups.map((g) => {
+                  const options = g.topics.map((t) => <option key={t.title}>{t.title}</option>);
+                  return g.label ? <optgroup key={g.label} label={g.label}>{options}</optgroup> : options;
+                })}
+              </select>
+            </Field>
           </div>
 
           <Field id="message" label="Message" error={errors.message}>
-            <textarea {...inputProps("message")} onChange={(e) => set("message", e.target.value)} rows={6} required maxLength={MESSAGE_MAX} placeholder="Tell us about your project" />
+            <textarea {...inputProps("message")} onChange={(e) => set("message", e.target.value)} rows={5} required maxLength={MESSAGE_MAX} placeholder="Tell us about your project" />
             <p className="mt-1 text-right text-sm text-muted tabular-nums" aria-hidden>{form.message.length} / {MESSAGE_MAX}</p>
           </Field>
 
@@ -145,7 +137,7 @@ const ContactForm = () => {
           <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
         </fieldset>
 
-        <button type="submit" disabled={sending} className="btn-primary mt-6 w-full !min-h-[52px] disabled:cursor-wait">
+        <button type="submit" disabled={sending} className="btn-primary mt-3 w-full disabled:cursor-wait">
           {sending ? <>Sending <LoaderCircle size={18} className="animate-spin" aria-hidden /></> : <>Send message <Send size={16} aria-hidden /></>}
         </button>
         <p role="status" className="text-center text-sm text-muted">
