@@ -11,7 +11,8 @@ const setMeta = (selector: string, attr: string, value: string) => {
 
 /** Keeps the title, description and canonical link in step with the page as people click around. */
 const RouteEffects = () => {
-  const { pathname } = useLocation();
+  // GitHub Pages opens pages with a trailing slash (/contact/), but routes are listed without one.
+  const pathname = useLocation().pathname.replace(/\/+$/, "") || "/";
   useEffect(() => {
     window.scrollTo(0, 0);
     const route = routes.find((r) => r.path === pathname);

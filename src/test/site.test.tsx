@@ -25,6 +25,11 @@ describe("pages", () => {
     expect(meta.description.length).toBeGreaterThan(50);
   });
 
+  it.each(routes.map((r) => r.path))("%s keeps its own title when opened with a trailing slash", (path) => {
+    render(<MemoryRouter initialEntries={[path === "/" ? path : `${path}/`]}><App /></MemoryRouter>);
+    expect(document.title).toBe(routes.find((r) => r.path === path)!.meta.title);
+  });
+
   it("gives every page a different title", () => {
     const titles = routes.map((r) => r.meta.title);
     expect(new Set(titles).size).toBe(titles.length);
