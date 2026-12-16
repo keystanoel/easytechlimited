@@ -7,9 +7,13 @@ export const company = {
     "We're an IT company in Lilongwe. We build software, connect systems to payment providers like Airtel Money and TNM Mpamba, and install networks, CCTV, inverters and solar cameras for businesses and public offices.",
   location: "Lilongwe, Malawi",
   emails: ["info@easytechlimited.com", "info.easytech@yahoo.com"],
-  /** Contact form messages go here, with a copy to formCopy. Changing formInbox needs a new activation email from FormSubmit. */
-  formInbox: "info.easytech@yahoo.com",
-  formCopy: "info@easytechlimited.com",
+  /** The inbox that contact form messages go to. */
+  formInbox: "info@easytechlimited.com",
+  /**
+   * Access key from web3forms.com, created with formInbox. It is safe to publish: it can only send to that inbox.
+   * While this is empty the form uses FormSubmit, which needs no key but is often slow or down.
+   */
+  web3formsKey: "",
   phoneDisplay: "+265 884 199 870",
   phoneHref: "tel:+265884199870",
   commissionUrl: "https://commission.easytechlimited.com/",

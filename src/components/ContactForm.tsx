@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { AlertCircle, LoaderCircle, Send } from "lucide-react";
-import SentDialog from "./SentDialog";
+import ResultDialog from "./ResultDialog";
 import { company } from "@/content/company";
 import { generalTopic, isPrewritten, messageFor, topics } from "@/content/enquiries";
 import { serviceBySlug } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
-import { MESSAGE_MAX, sendEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/sendEnquiry";
+import { MESSAGE_MAX, SendError, sendEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/sendEnquiry";
 
 const empty: Enquiry = { name: "", email: "", phone: "", topic: generalTopic, message: "" };
 const order = ["name", "email", "phone", "message"] as const;
@@ -28,7 +28,9 @@ const Field = ({ id, label, optional, error, children }: { id: string; label: st
 const ContactForm = () => {
   const [form, setForm] = useState<Enquiry>(empty);
   const [errors, setErrors] = useState<EnquiryErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "sending">("idle");
+  const [slow, setSlow] = useState(false);
+  const [failure, setFailure] = useState<{ reason: string; unsure: boolean } | null>(null);
   const [sentTo, setSentTo] = useState<{ name: string; email: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const sending = status === "sending";
@@ -47,6 +49,13 @@ const ContactForm = () => {
     chooseTopic(service.title);
     formRef.current?.scrollIntoView?.({ block: "start" });
   }, [search]);
+
+  // Reassures the visitor when the mail service is slow to answer.
+  useEffect(() => {
+    if (!sending) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [sending]);
 
   const set = (key: keyof Enquiry, value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -71,6 +80,7 @@ const ContactForm = () => {
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (sending) return;
+    setFailure(null);
     const honeypot = String(new FormData(e.currentTarget).get("_honey") ?? "");
     const found = validateEnquiry(form);
     setErrors(found);
@@ -84,9 +94,11 @@ const ContactForm = () => {
       await sendEnquiry(form, honeypot);
       setSentTo({ name: form.name.trim(), email: form.email.trim() });
       setForm(empty);
+    } catch (err) {
+      const known = err instanceof SendError;
+      setFailure({ reason: known ? err.message : "Something went wrong on this page.", unsure: known && err.unsure });
+    } finally {
       setStatus("idle");
-    } catch {
-      setStatus("failed");
     }
   };
 
@@ -133,25 +145,46 @@ const ContactForm = () => {
           <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
         </fieldset>
 
-        <div role="alert">
-          {status === "failed" && (
-            <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-[15px]">
-              <p className="font-semibold">Your message wasn't sent.</p>
-              <p className="mt-1">
-                What you typed is still here, so you can try again. You can also{" "}
-                <a href={buildMailto(form)} className="font-semibold text-brand underline">send it from your email app</a> or call{" "}
-                <a href={company.phoneHref} className="font-semibold text-brand underline whitespace-nowrap">{company.phoneDisplay}</a>.
-              </p>
-            </div>
-          )}
-        </div>
-
         <button type="submit" disabled={sending} className="btn-primary mt-6 w-full !min-h-[52px] disabled:cursor-wait">
           {sending ? <>Sending <LoaderCircle size={18} className="animate-spin" aria-hidden /></> : <>Send message <Send size={16} aria-hidden /></>}
         </button>
+        <p role="status" className="text-center text-sm text-muted">
+          {slow && <span className="mt-3 block">Still sending. This is taking longer than usual, so please keep this page open.</span>}
+        </p>
       </form>
 
-      {sentTo && <SentDialog {...sentTo} onClose={() => setSentTo(null)} />}
+      {sentTo && (
+        <ResultDialog
+          ok
+          title="Message sent"
+          onClose={() => setSentTo(null)}
+          actions={<button type="button" onClick={() => setSentTo(null)} className="btn-primary w-full">Done</button>}
+        >
+          Thank you, {sentTo.name}. We've got your message and will reply to{" "}
+          <strong className="font-semibold text-ink">{sentTo.email}</strong>.
+        </ResultDialog>
+      )}
+
+      {failure && (
+        <ResultDialog
+          ok={false}
+          title={failure.unsure ? "Message not confirmed" : "Message not sent"}
+          onClose={() => setFailure(null)}
+          actions={
+            <>
+              <button type="button" onClick={() => formRef.current?.requestSubmit()} className="btn-primary w-full">Try again</button>
+              <a href={buildMailto(form)} className="btn-outline-dark w-full">Send from my email app</a>
+              <button type="button" onClick={() => setFailure(null)} className="btn w-full text-muted hover:text-ink">Close</button>
+            </>
+          }
+        >
+          <p>{failure.reason}</p>
+          <p className="mt-2">
+            What you typed is still in the form. You can also call{" "}
+            <a href={company.phoneHref} className="font-semibold text-brand underline whitespace-nowrap">{company.phoneDisplay}</a>.
+          </p>
+        </ResultDialog>
+      )}
     </>
   );
 };

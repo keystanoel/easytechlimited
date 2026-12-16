@@ -1,9 +1,10 @@
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import App from "@/App";
 import { routes } from "@/routes";
 import ContactForm from "@/components/ContactForm";
+import { company } from "@/content/company";
 import { messageFor } from "@/content/enquiries";
 import { services } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
@@ -59,13 +60,18 @@ describe("contact details", () => {
 describe("contact form", () => {
   it("addresses the email to EasyTech with the visitor's details", () => {
     const url = buildMailto({ name: "Chikondi", email: "c@example.com", phone: "", topic: "API Integration", message: "Hello" });
-    expect(url.startsWith("mailto:info@easytechlimited.com,info.easytech@yahoo.com?subject=Website%20enquiry%3A%20API%20Integration")).toBe(true);
+    expect(url.startsWith("mailto:info@easytechlimited.com?subject=Website%20enquiry%3A%20API%20Integration")).toBe(true);
     expect(decodeURIComponent(url)).toContain("Name: Chikondi");
     expect(decodeURIComponent(url)).not.toContain("Phone:");
   });
 });
 
 describe("sending from the page", () => {
+  const key = company.web3formsKey;
+  beforeEach(() => {
+    company.web3formsKey = "";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
   const reply = (body: object, ok = true) => vi.fn().mockResolvedValue({ ok, json: async () => body });
   const fill = () => {
     render(<ContactForm />, { wrapper: MemoryRouter });
@@ -74,9 +80,13 @@ describe("sending from the page", () => {
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hello" } });
   };
   const send = () => fireEvent.click(screen.getByRole("button", { name: /send message/i }));
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    company.web3formsKey = key;
+  });
 
-  it("sends to both inboxes, then says the message was sent and clears the form", async () => {
+  it("sends to the company inbox, then says the message was sent and clears the form", async () => {
     const fetchMock = reply({ success: "true" });
     vi.stubGlobal("fetch", fetchMock);
     fill();
@@ -84,21 +94,47 @@ describe("sending from the page", () => {
     send();
     expect(await screen.findByText("Message sent")).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://formsubmit.co/ajax/info.easytech@yahoo.com");
-    expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", _replyto: "c@example.com", _cc: "info@easytechlimited.com" });
+    expect(url).toBe("https://formsubmit.co/ajax/info@easytechlimited.com");
+    expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", _replyto: "c@example.com" });
     expect(screen.getByLabelText("Message")).toHaveValue("");
   });
 
-  it.each([
-    ["the service refuses it", reply({ success: "false", message: "needs activation" })],
-    ["the connection drops", vi.fn().mockRejectedValue(new TypeError("Failed to fetch"))],
-  ])("keeps the text and never claims success when %s", async (_, fetchMock) => {
+  it("uses Web3Forms once a key is set", async () => {
+    company.web3formsKey = "test-key";
+    const fetchMock = reply({ success: true, body: { message: "Email sent successfully!" } });
     vi.stubGlobal("fetch", fetchMock);
     fill();
     send();
-    expect(await screen.findByText("Your message wasn't sent.")).toBeInTheDocument();
+    expect(await screen.findByText("Message sent")).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.web3forms.com/submit");
+    expect(JSON.parse(init.body)).toMatchObject({ access_key: "test-key", replyto: "c@example.com", message: "Hello" });
+  });
+
+  it.each([
+    ["the form is not activated", reply({ success: "false", message: "This form needs Activation." }), /still being set up/],
+    ["the service is down", vi.fn().mockResolvedValue({ ok: false, status: 522, json: async () => JSON.parse("<") }), /having a problem/],
+    ["the connection drops", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")), /couldn't reach/],
+  ])("pops up the reason and keeps the text when %s", async (_, fetchMock, reason) => {
+    vi.stubGlobal("fetch", fetchMock);
+    fill();
+    send();
+    expect(await screen.findByText("Message not sent")).toBeInTheDocument();
+    expect(screen.getByText(reason)).toBeInTheDocument();
     expect(screen.queryByText("Message sent")).toBeNull();
     expect(screen.getByLabelText("Message")).toHaveValue("Hello");
+  });
+
+  it("says it is unsure when the service never answers", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", (_: string, { signal }: RequestInit) =>
+      new Promise((_, no) => signal!.addEventListener("abort", () => no(new DOMException("Aborted", "AbortError")))));
+    fill();
+    send();
+    await act(() => vi.advanceTimersByTimeAsync(9000));
+    expect(screen.getByText(/Still sending/)).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(70000));
+    expect(screen.getByText("Message not confirmed")).toBeInTheDocument();
   });
 
   it("opens with the service chosen and a message written when coming from a service page", () => {
