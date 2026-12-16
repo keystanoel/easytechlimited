@@ -15,7 +15,7 @@ const Contact = () => (
     <PageHero eyebrow="Contact us" title="Get in touch" intro="Call, email or send a message. Tell us a little about the job and we'll get back to you." />
 
     <section className="section bg-mist">
-      <div className="container grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="container grid gap-8 lg:grid-cols-2">
         <div className="grid gap-4 lg:auto-rows-fr">
           {channels.map((c) => {
             const inner = (
