@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CtaBand from "@/components/CtaBand";
+import { contactPath } from "@/content/enquiries";
 import { services } from "@/content/services";
 import { company } from "@/content/company";
 import { commitments } from "@/content/commitments";
@@ -98,7 +99,7 @@ const Home = () => (
           </div>
           <div className="mt-9 flex flex-col sm:flex-row gap-3">
             <Link to="/services/solar-cameras" className="btn-primary">See camera details <ArrowRight size={18} aria-hidden /></Link>
-            <Link to="/contact" className="btn-outline">Order a camera</Link>
+            <Link to={contactPath("solar-cameras")} className="btn-outline">Order a camera</Link>
           </div>
         </div>
       </div>

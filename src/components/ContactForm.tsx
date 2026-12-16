@@ -1,13 +1,14 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { AlertCircle, LoaderCircle, Send } from "lucide-react";
 import SentDialog from "./SentDialog";
 import { company } from "@/content/company";
-import { services } from "@/content/services";
+import { generalTopic, isPrewritten, messageFor, topics } from "@/content/enquiries";
+import { serviceBySlug } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
 import { MESSAGE_MAX, sendEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/sendEnquiry";
 
-const topics = ["General enquiry", ...services.map((s) => s.title), "IT consulting"];
-const empty: Enquiry = { name: "", email: "", phone: "", topic: topics[0], message: "" };
+const empty: Enquiry = { name: "", email: "", phone: "", topic: generalTopic, message: "" };
 const order = ["name", "email", "phone", "message"] as const;
 
 const Field = ({ id, label, optional, error, children }: { id: string; label: string; optional?: boolean; error?: string; children: ReactNode }) => (
@@ -31,6 +32,21 @@ const ContactForm = () => {
   const [sentTo, setSentTo] = useState<{ name: string; email: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const sending = status === "sending";
+
+  /** Picks a topic and writes its message, unless the visitor has already typed their own. */
+  const chooseTopic = (topic: string) => {
+    setForm((f) => ({ ...f, topic, message: isPrewritten(f.message) ? messageFor(topic) : f.message }));
+    setErrors((e) => ({ ...e, message: undefined }));
+  };
+
+  // Arriving from a service page (/contact?service=...) chooses that service and goes straight to the form.
+  const { search } = useLocation();
+  useEffect(() => {
+    const service = serviceBySlug(new URLSearchParams(search).get("service") ?? "");
+    if (!service) return;
+    chooseTopic(service.title);
+    formRef.current?.scrollIntoView?.({ block: "start" });
+  }, [search]);
 
   const set = (key: keyof Enquiry, value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -76,7 +92,7 @@ const ContactForm = () => {
 
   return (
     <>
-      <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending} className="card p-6 md:p-9 shadow-xl shadow-navy/5">
+      <form ref={formRef} onSubmit={onSubmit} noValidate aria-busy={sending} className="card scroll-mt-24 p-6 md:p-9 shadow-xl shadow-navy/5">
         <h2 className="text-2xl font-bold">Send us a message</h2>
         <p className="mt-2 text-muted">Fill this in and it comes straight to our inbox.</p>
 
@@ -84,9 +100,9 @@ const ContactForm = () => {
           <fieldset className="min-w-0">
             <legend className="text-sm font-medium mb-2.5">What do you need?</legend>
             <div className="flex flex-wrap gap-2">
-              {topics.map((t) => (
+              {topics.map(({ title: t }) => (
                 <label key={t} className="cursor-pointer">
-                  <input type="radio" name="topic" value={t} checked={form.topic === t} onChange={() => set("topic", t)} className="peer sr-only" />
+                  <input type="radio" name="topic" value={t} checked={form.topic === t} onChange={() => chooseTopic(t)} className="peer sr-only" />
                   <span className="inline-flex min-h-[42px] items-center rounded-full border border-line px-3 text-sm sm:px-4 sm:text-[15px] transition-colors hover:border-brand peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-glow">
                     {t}
                   </span>

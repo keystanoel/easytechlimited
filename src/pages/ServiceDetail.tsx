@@ -42,7 +42,7 @@ const ServiceDetail = ({ slug }: { slug: string }) => {
       </section>
 
       <OtherServices current={s.slug} />
-      <CtaBand title={s.cta.title} text={s.cta.text} button={s.cta.button} />
+      <CtaBand title={s.cta.title} text={s.cta.text} button={s.cta.button} service={s.slug} />
     </Layout>
   );
 };

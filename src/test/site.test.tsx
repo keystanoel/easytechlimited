@@ -4,6 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import App from "@/App";
 import { routes } from "@/routes";
 import ContactForm from "@/components/ContactForm";
+import { messageFor } from "@/content/enquiries";
+import { services } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
 
 const html = (path: string) =>
@@ -31,7 +33,7 @@ describe("pages", () => {
     const known = new Set(routes.map((r) => r.path));
     for (const r of routes) {
       for (const [, href] of html(r.path).matchAll(/href="(\/[^"#]*)"/g)) {
-        expect(known.has(href), `${r.path} links to ${href}`).toBe(true);
+        expect(known.has(href.split("?")[0]), `${r.path} links to ${href}`).toBe(true);
       }
     }
   });
@@ -66,7 +68,7 @@ describe("contact form", () => {
 describe("sending from the page", () => {
   const reply = (body: object, ok = true) => vi.fn().mockResolvedValue({ ok, json: async () => body });
   const fill = () => {
-    render(<ContactForm />);
+    render(<ContactForm />, { wrapper: MemoryRouter });
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Chikondi" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "c@example.com" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hello" } });
@@ -99,10 +101,29 @@ describe("sending from the page", () => {
     expect(screen.getByLabelText("Message")).toHaveValue("Hello");
   });
 
+  it("opens with the service chosen and a message written when coming from a service page", () => {
+    render(<MemoryRouter initialEntries={["/contact?service=solar-cameras"]}><ContactForm /></MemoryRouter>);
+    expect(screen.getByLabelText("Solar-Powered Cameras")).toBeChecked();
+    expect(screen.getByLabelText("Message")).toHaveValue(messageFor("Solar-Powered Cameras"));
+  });
+
+  it("changes the prewritten message with the topic, but never replaces the visitor's own words", () => {
+    render(<ContactForm />, { wrapper: MemoryRouter });
+    const box = screen.getByLabelText("Message");
+    for (const s of services) {
+      fireEvent.click(screen.getByLabelText(s.title));
+      expect(messageFor(s.title)).not.toBe("");
+      expect(box).toHaveValue(messageFor(s.title));
+    }
+    fireEvent.change(box, { target: { value: "My own words" } });
+    fireEvent.click(screen.getByLabelText("API Integration"));
+    expect(box).toHaveValue("My own words");
+  });
+
   it("points out missing details without sending", () => {
     const fetchMock = reply({ success: "true" });
     vi.stubGlobal("fetch", fetchMock);
-    render(<ContactForm />);
+    render(<ContactForm />, { wrapper: MemoryRouter });
     send();
     expect(screen.getByText("Please enter your name.")).toBeInTheDocument();
     expect(screen.getByLabelText("Your name")).toHaveFocus();

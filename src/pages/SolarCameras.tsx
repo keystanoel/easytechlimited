@@ -7,6 +7,7 @@ import PageHero from "@/components/PageHero";
 import CtaBand from "@/components/CtaBand";
 import CheckList from "@/components/CheckList";
 import OtherServices from "@/components/OtherServices";
+import { contactPath } from "@/content/enquiries";
 import { serviceBySlug } from "@/content/services";
 
 const features = [
@@ -59,7 +60,7 @@ const SolarCameras = () => {
         back={{ to: "/services", label: "All services" }}
       >
         <div className="mt-8 flex flex-col sm:flex-row gap-3">
-          <Link to="/contact" className="btn-primary">Order a camera <ArrowRight size={18} aria-hidden /></Link>
+          <Link to={contactPath(s.slug)} className="btn-primary">Order a camera <ArrowRight size={18} aria-hidden /></Link>
           <a href="#price" className="btn-outline">See price and what's included</a>
         </div>
       </PageHero>
@@ -73,7 +74,7 @@ const SolarCameras = () => {
               <p className="font-heading text-5xl md:text-6xl font-bold">MWK 450,000</p>
               <p className="mt-3 text-white/75 text-lg">All-inclusive package with installation and training.</p>
             </div>
-            <Link to="/contact" className="btn-primary mt-8 self-start">Order a camera <ArrowRight size={18} aria-hidden /></Link>
+            <Link to={contactPath(s.slug)} className="btn-primary mt-8 self-start">Order a camera <ArrowRight size={18} aria-hidden /></Link>
           </div>
           <div className="card p-8 md:p-10">
             <h2 className="text-2xl font-bold mb-5">Price includes</h2>
@@ -160,7 +161,7 @@ const SolarCameras = () => {
       </section>
 
       <OtherServices current={s.slug} />
-      <CtaBand title={s.cta.title} text={s.cta.text} button={s.cta.button} />
+      <CtaBand title={s.cta.title} text={s.cta.text} button={s.cta.button} service={s.slug} />
     </Layout>
   );
 };
