@@ -67,9 +67,7 @@ describe("contact form", () => {
 });
 
 describe("sending from the page", () => {
-  const key = company.web3formsKey;
   beforeEach(() => {
-    company.web3formsKey = "";
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   const reply = (body: object, ok = true) => vi.fn().mockResolvedValue({ ok, json: async () => body });
@@ -83,36 +81,23 @@ describe("sending from the page", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
-    company.web3formsKey = key;
   });
 
   it("sends to the company inbox, then says the message was sent and clears the form", async () => {
-    const fetchMock = reply({ success: "true" });
+    const fetchMock = reply({ success: true });
     vi.stubGlobal("fetch", fetchMock);
     fill();
     fireEvent.click(screen.getByLabelText("API Integration"));
     send();
     expect(await screen.findByText("Message sent")).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://formsubmit.co/ajax/info@easytechlimited.com");
-    expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", _replyto: "c@example.com" });
+    expect(url).toBe("https://api.web3forms.com/submit");
+    expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", replyto: "c@example.com", access_key: company.web3formsKey });
     expect(screen.getByLabelText("Message")).toHaveValue("");
   });
 
-  it("uses Web3Forms once a key is set", async () => {
-    company.web3formsKey = "test-key";
-    const fetchMock = reply({ success: true, body: { message: "Email sent successfully!" } });
-    vi.stubGlobal("fetch", fetchMock);
-    fill();
-    send();
-    expect(await screen.findByText("Message sent")).toBeInTheDocument();
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.web3forms.com/submit");
-    expect(JSON.parse(init.body)).toMatchObject({ access_key: "test-key", replyto: "c@example.com", message: "Hello" });
-  });
-
   it.each([
-    ["the form is not activated", reply({ success: "false", message: "This form needs Activation." }), /still being set up/],
+    ["the service refuses it", reply({ success: false, message: "Invalid access key" }, false), /didn't accept/],
     ["the service is down", vi.fn().mockResolvedValue({ ok: false, status: 522, json: async () => JSON.parse("<") }), /having a problem/],
     ["the connection drops", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")), /couldn't reach/],
   ])("pops up the reason and keeps the text when %s", async (_, fetchMock, reason) => {
@@ -157,7 +142,7 @@ describe("sending from the page", () => {
   });
 
   it("points out missing details without sending", () => {
-    const fetchMock = reply({ success: "true" });
+    const fetchMock = reply({ success: true });
     vi.stubGlobal("fetch", fetchMock);
     render(<ContactForm />, { wrapper: MemoryRouter });
     send();

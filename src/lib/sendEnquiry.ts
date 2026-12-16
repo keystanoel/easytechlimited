@@ -5,8 +5,7 @@ export type EnquiryErrors = Partial<Record<keyof Enquiry, string>>;
 
 export const MESSAGE_MAX = 2000;
 
-/** FormSubmit can take over 40 seconds on a bad day, so it gets longer before we give up. */
-const timeoutMs = () => (company.web3formsKey ? 20000 : 75000);
+const TIMEOUT_MS = 30000;
 
 /** Why a message could not be sent. `message` is written for the visitor; `unsure` means it may still have arrived. */
 export class SendError extends Error {
@@ -25,36 +24,26 @@ export const validateEnquiry = (f: Enquiry): EnquiryErrors => {
   return errors;
 };
 
-const buildRequest = (f: Enquiry, honeypot: string) => {
-  const fields = {
-    name: f.name.trim(),
-    email: f.email.trim(),
-    phone: f.phone.trim() || "Not given",
-    topic: f.topic,
-    message: f.message.trim(),
-  };
-  const subject = `Website enquiry: ${f.topic}`;
-  return company.web3formsKey
-    ? {
-        url: "https://api.web3forms.com/submit",
-        body: { access_key: company.web3formsKey, subject, replyto: fields.email, ...fields, ...(honeypot && { botcheck: honeypot }) },
-      }
-    : {
-        url: `https://formsubmit.co/ajax/${company.formInbox}`,
-        body: { ...fields, _subject: subject, _replyto: fields.email, _template: "table", _honey: honeypot },
-      };
-};
-
 /**
  * Emails the enquiry to company.formInbox. Throws a SendError with the reason unless the service
  * confirms it accepted the message, so "Message sent" is never shown by mistake.
  */
 export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
-  const { url, body } = buildRequest(f, honeypot);
+  const body = {
+    access_key: company.web3formsKey,
+    subject: `Website enquiry: ${f.topic}`,
+    replyto: f.email.trim(),
+    name: f.name.trim(),
+    email: f.email.trim(),
+    phone: f.phone.trim() || "Not given",
+    topic: f.topic,
+    message: f.message.trim(),
+    ...(honeypot && { botcheck: honeypot }),
+  };
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs());
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
+    const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       signal: controller.signal,
@@ -64,7 +53,6 @@ export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
     if (res.ok && String(data?.success) === "true") return;
     const reason = String(data?.message ?? data?.body?.message ?? "");
     console.error("Contact form refused:", res.status, reason);
-    if (/activat/i.test(reason)) throw new SendError("This form is still being set up and can't take messages yet.");
     if (res.status === 429) throw new SendError("Too many messages were sent in a short time. Please wait a few minutes.");
     if (res.status >= 500) throw new SendError("The mail service is having a problem right now.");
     throw new SendError("The mail service didn't accept the message.");

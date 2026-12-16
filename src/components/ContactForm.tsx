@@ -81,7 +81,7 @@ const ContactForm = () => {
     e.preventDefault();
     if (sending) return;
     setFailure(null);
-    const honeypot = String(new FormData(e.currentTarget).get("_honey") ?? "");
+    const honeypot = String(new FormData(e.currentTarget).get("botcheck") ?? "");
     const found = validateEnquiry(form);
     setErrors(found);
     const first = order.find((k) => found[k]);
@@ -142,7 +142,7 @@ const ContactForm = () => {
           </Field>
 
           {/* Hidden from people; bots that fill it in are dropped. */}
-          <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+          <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
         </fieldset>
 
         <button type="submit" disabled={sending} className="btn-primary mt-6 w-full !min-h-[52px] disabled:cursor-wait">

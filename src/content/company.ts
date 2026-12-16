@@ -11,9 +11,9 @@ export const company = {
   formInbox: "info@easytechlimited.com",
   /**
    * Access key from web3forms.com, created with formInbox. It is safe to publish: it can only send to that inbox.
-   * While this is empty the form uses FormSubmit, which needs no key but is often slow or down.
+   * To change the inbox, create a new key there with the new address.
    */
-  web3formsKey: "",
+  web3formsKey: "68230289-0d22-40b7-987a-a8fa8aa3087b",
   phoneDisplay: "+265 884 199 870",
   phoneHref: "tel:+265884199870",
   commissionUrl: "https://commission.easytechlimited.com/",
