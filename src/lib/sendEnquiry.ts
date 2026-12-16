@@ -24,6 +24,9 @@ export const validateEnquiry = (f: Enquiry): EnquiryErrors => {
   return errors;
 };
 
+/** The customer's name as it appears in the inbox, without characters that could break an email header. */
+const senderName = (name: string) => name.replace(/[^\p{L}\p{M}\p{N} .'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Customer";
+
 /**
  * Emails the enquiry to company.formInbox. Throws a SendError with the reason unless the service
  * confirms it accepted the message, so "Message sent" is never shown by mistake.
@@ -31,7 +34,8 @@ export const validateEnquiry = (f: Enquiry): EnquiryErrors => {
 export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
   const body = {
     access_key: company.web3formsKey,
-    subject: `Website enquiry: ${f.topic}`,
+    from_name: `${senderName(f.name)} (EasyTech website)`,
+    subject: `${f.topic}: enquiry from ${senderName(f.name)}`,
     replyto: f.email.trim(),
     name: f.name.trim(),
     email: f.email.trim(),
