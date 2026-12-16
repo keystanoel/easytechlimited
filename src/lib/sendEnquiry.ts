@@ -1,4 +1,5 @@
 import { company } from "@/content/company";
+import { thankYouPath } from "@/content/enquiries";
 
 export type Enquiry = { name: string; email: string; phone: string; topic: string; message: string };
 export type EnquiryErrors = Partial<Record<keyof Enquiry, string>>;
@@ -53,6 +54,8 @@ export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
       signal: controller.signal,
       body: JSON.stringify(body),
     });
+    // With a Redirect URL set at web3forms.com, an accepted message can answer with our thank-you page instead of JSON.
+    if (res.ok && res.redirected && new URL(res.url).pathname.startsWith(thankYouPath)) return;
     const data = await res.json().catch(() => null);
     if (res.ok && String(data?.success) === "true") return;
     const reason = String(data?.message ?? data?.body?.message ?? "");

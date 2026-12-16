@@ -5,10 +5,12 @@ import Services from "@/pages/Services";
 import ServiceDetail from "@/pages/ServiceDetail";
 import SolarCameras from "@/pages/SolarCameras";
 import Contact from "@/pages/Contact";
+import ThankYou from "@/pages/ThankYou";
+import { thankYouPath } from "@/content/enquiries";
 import { services } from "@/content/services";
 
 export type PageMeta = { title: string; description: string };
-export type AppRoute = { path: string; element: ReactElement; meta: PageMeta };
+export type AppRoute = { path: string; element: ReactElement; meta: PageMeta; /** Left out of search engines and the sitemap. */ hidden?: boolean };
 
 const suffix = " | Easy Technologies Limited";
 
@@ -62,6 +64,15 @@ export const routes: AppRoute[] = [
     meta: {
       title: "Contact Us" + suffix,
       description: "Call, email or message Easy Technologies Limited in Lilongwe, Malawi about your next technology project.",
+    },
+  },
+  {
+    path: thankYouPath,
+    element: <ThankYou />,
+    hidden: true,
+    meta: {
+      title: "Message Sent" + suffix,
+      description: "Thank you for contacting Easy Technologies Limited. We have received your message and will reply by email.",
     },
   },
 ];

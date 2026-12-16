@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, LoaderCircle, Send } from "lucide-react";
 import ResultDialog from "./ResultDialog";
 import { company } from "@/content/company";
-import { generalTopic, isPrewritten, messageFor, topics } from "@/content/enquiries";
+import { generalTopic, isPrewritten, messageFor, thankYouPath, topics } from "@/content/enquiries";
 import { serviceBySlug } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
 import { MESSAGE_MAX, SendError, sendEnquiry, validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/sendEnquiry";
@@ -31,7 +31,7 @@ const ContactForm = () => {
   const [status, setStatus] = useState<"idle" | "sending">("idle");
   const [slow, setSlow] = useState(false);
   const [failure, setFailure] = useState<{ reason: string; unsure: boolean } | null>(null);
-  const [sentTo, setSentTo] = useState<{ name: string; email: string } | null>(null);
+  const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const sending = status === "sending";
 
@@ -92,8 +92,8 @@ const ContactForm = () => {
     setStatus("sending");
     try {
       await sendEnquiry(form, honeypot);
-      setSentTo({ name: form.name.trim(), email: form.email.trim() });
       setForm(empty);
+      navigate(thankYouPath, { state: { sent: { name: form.name.trim(), email: form.email.trim() } } });
     } catch (err) {
       const known = err instanceof SendError;
       setFailure({ reason: known ? err.message : "Something went wrong on this page.", unsure: known && err.unsure });
@@ -153,21 +153,8 @@ const ContactForm = () => {
         </p>
       </form>
 
-      {sentTo && (
-        <ResultDialog
-          ok
-          title="Message sent"
-          onClose={() => setSentTo(null)}
-          actions={<button type="button" onClick={() => setSentTo(null)} className="btn-primary w-full">Done</button>}
-        >
-          Thank you, {sentTo.name}. We've got your message and will reply to{" "}
-          <strong className="font-semibold text-ink">{sentTo.email}</strong>.
-        </ResultDialog>
-      )}
-
       {failure && (
         <ResultDialog
-          ok={false}
           title={failure.unsure ? "Message not confirmed" : "Message not sent"}
           onClose={() => setFailure(null)}
           actions={

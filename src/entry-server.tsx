@@ -10,5 +10,5 @@ export const render = (url: string) =>
     </StaticRouter>,
   );
 
-export const pages = routes.map((r) => ({ path: r.path, meta: r.meta }));
+export const pages = routes.map((r) => ({ path: r.path, meta: r.meta, hidden: r.hidden }));
 export { notFoundMeta };

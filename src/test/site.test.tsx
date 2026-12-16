@@ -77,7 +77,7 @@ describe("sending from the page", () => {
   });
   const reply = (body: object, ok = true) => vi.fn().mockResolvedValue({ ok, json: async () => body });
   const fill = () => {
-    render(<ContactForm />, { wrapper: MemoryRouter });
+    render(<MemoryRouter initialEntries={["/contact"]}><App /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Chikondi" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "c@example.com" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hello" } });
@@ -88,7 +88,7 @@ describe("sending from the page", () => {
     vi.useRealTimers();
   });
 
-  it("sends to the company inbox, then says the message was sent and clears the form", async () => {
+  it("sends to the company inbox, then opens the thank-you page and clears the form", async () => {
     const fetchMock = reply({ success: true });
     vi.stubGlobal("fetch", fetchMock);
     fill();
@@ -98,7 +98,18 @@ describe("sending from the page", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://api.web3forms.com/submit");
     expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", replyto: "c@example.com", from_name: "Chikondi (EasyTech website)", subject: "API Integration: enquiry from Chikondi", access_key: company.web3formsKey });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Thank you, Chikondi");
+    fireEvent.click(screen.getAllByRole("link", { name: "Contact" })[0]);
     expect(screen.getByLabelText("Message")).toHaveValue("");
+  });
+
+  it("counts a redirect to the thank-you page as sent", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true, redirected: true, url: "https://easytechlimited.com/contact/thankyou/", json: async () => JSON.parse("<html>"),
+    }));
+    fill();
+    send();
+    expect(await screen.findByText("Message sent")).toBeInTheDocument();
   });
 
   it.each([

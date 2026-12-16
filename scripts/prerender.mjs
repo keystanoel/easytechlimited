@@ -25,19 +25,22 @@ const page = (url, meta, canonical) => {
     .replace("<!--app-html-->", html);
 };
 
-for (const { path: url, meta } of pages) {
+const noindex = (html) => html.replace('<link rel="canonical"', '<meta name="robots" content="noindex" />\n    <link rel="canonical"');
+
+for (const { path: url, meta, hidden } of pages) {
   const canonical = site + url;
   const file = url === "/" ? path.join(dist, "index.html") : path.join(dist, url.slice(1), "index.html");
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, page(url, meta, canonical));
+  const html = page(url, meta, canonical);
+  fs.writeFileSync(file, hidden ? noindex(html) : html);
   console.log("prerendered", url);
 }
 
 // GitHub Pages serves 404.html for any unknown address.
-fs.writeFileSync(path.join(dist, "404.html"), page("/404", notFoundMeta, site + "/").replace('<link rel="canonical"', '<meta name="robots" content="noindex" />\n    <link rel="canonical"'));
+fs.writeFileSync(path.join(dist, "404.html"), noindex(page("/404", notFoundMeta, site + "/")));
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = pages.map((p) => `  <url><loc>${site}${p.path}</loc><lastmod>${today}</lastmod></url>`).join("\n");
+const urls = pages.filter((p) => !p.hidden).map((p) => `  <url><loc>${site}${p.path}</loc><lastmod>${today}</lastmod></url>`).join("\n");
 fs.writeFileSync(
   path.join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,

@@ -30,5 +30,8 @@ export const messageFor = (title: string) => topics.find((t) => t.title === titl
 /** True when the visitor hasn't written anything of their own, so the message can be swapped safely. */
 export const isPrewritten = (text: string) => !text.trim() || topics.some((t) => t.message === text);
 
+/** The page shown after a message is sent. The same address is set as the Redirect URL at web3forms.com. */
+export const thankYouPath = "/contact/thankyou";
+
 /** Link to the contact form with a service already chosen. */
 export const contactPath = (slug?: string) => (slug ? `/contact?service=${slug}` : "/contact");
