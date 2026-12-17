@@ -142,7 +142,7 @@ describe("sending from the page", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://api.web3forms.com/submit");
     expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", replyto: "c@example.com", from_name: "Chikondi (EasyTech website)", subject: "API Integration: enquiry from Chikondi", access_key: company.web3formsKey, "h-captcha-response": "human-token" });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Thank you, Chikondi");
+    expect(await screen.findByRole("heading", { level: 1, name: "Thank you, Chikondi" })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("link", { name: "Contact" })[0]);
     expect(screen.getByLabelText("Message")).toHaveValue("");
   });
