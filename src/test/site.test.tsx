@@ -71,6 +71,31 @@ describe("pages", () => {
   });
 });
 
+describe("thank-you page", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const open = () => render(<MemoryRouter initialEntries={["/contact/thankyou"]}><App /></MemoryRouter>);
+  const wait = async (seconds: number) => {
+    for (let i = 0; i < seconds; i++) await act(() => vi.advanceTimersByTimeAsync(1000));
+  };
+
+  it("counts down and goes to the home page after 5 seconds", async () => {
+    open();
+    await wait(4);
+    expect(screen.getByText(/in 1 second\./)).toBeInTheDocument();
+    await wait(1);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("IT work for Malawian businesses");
+  });
+
+  it("stops the countdown when the visitor goes somewhere else", async () => {
+    open();
+    await wait(2);
+    fireEvent.click(screen.getByText("See our services"));
+    await wait(6);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("We are experts in");
+  });
+});
+
 describe("contact details", () => {
   it.each(routes.map((r) => r.path))("%s shows both email addresses", (path) => {
     const out = html(path);
