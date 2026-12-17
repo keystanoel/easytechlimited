@@ -128,6 +128,20 @@ describe("sending from the page", () => {
     expect(screen.getByLabelText("Message")).toHaveValue("Hello");
   });
 
+  it("shows the service's own reason for a refusal", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 400, json: async () => ({ success: false, message: "Domain not allowed" }) }));
+    fill();
+    send();
+    expect(await screen.findByText("Reason given: Domain not allowed (code 400)")).toBeInTheDocument();
+  });
+
+  it("says it is unsure when an accepted message gets an unreadable answer", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200, url: "", json: async () => JSON.parse("<html>") }));
+    fill();
+    send();
+    expect(await screen.findByText("Message not confirmed")).toBeInTheDocument();
+  });
+
   it("says it is unsure when the service never answers", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("fetch", (_: string, { signal }: RequestInit) =>

@@ -29,7 +29,7 @@ const ContactForm = () => {
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [status, setStatus] = useState<"idle" | "sending">("idle");
   const [slow, setSlow] = useState(false);
-  const [failure, setFailure] = useState<{ reason: string; unsure: boolean } | null>(null);
+  const [failure, setFailure] = useState<{ reason: string; unsure: boolean; detail: string } | null>(null);
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const sending = status === "sending";
@@ -95,7 +95,7 @@ const ContactForm = () => {
       navigate(thankYouPath, { state: { sent: { name: form.name.trim(), email: form.email.trim() } } });
     } catch (err) {
       const known = err instanceof SendError;
-      setFailure({ reason: known ? err.message : "Something went wrong on this page.", unsure: known && err.unsure });
+      setFailure({ reason: known ? err.message : "Something went wrong on this page.", unsure: known && err.unsure, detail: known ? err.detail : "" });
     } finally {
       setStatus("idle");
     }
@@ -158,6 +158,7 @@ const ContactForm = () => {
           }
         >
           <p>{failure.reason}</p>
+          {failure.detail && <p className="mt-3 rounded-lg bg-mist px-3 py-2 text-sm text-ink">Reason given: {failure.detail}</p>}
           <p className="mt-2">
             What you typed is still in the form. You can also call{" "}
             <a href={company.phoneHref} className="font-semibold text-brand underline whitespace-nowrap">{company.phoneDisplay}</a>.

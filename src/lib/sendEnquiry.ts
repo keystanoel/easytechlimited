@@ -8,9 +8,9 @@ export const MESSAGE_MAX = 2000;
 
 const TIMEOUT_MS = 30000;
 
-/** Why a message could not be sent. `message` is written for the visitor; `unsure` means it may still have arrived. */
+/** Why a message could not be sent. `message` is written for the visitor; `unsure` means it may still have arrived, and `detail` is the service's own words. */
 export class SendError extends Error {
-  constructor(message: string, readonly unsure = false) {
+  constructor(message: string, readonly unsure = false, readonly detail = "") {
     super(message);
   }
 }
@@ -58,11 +58,14 @@ export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
     if (res.ok && res.redirected && new URL(res.url).pathname.startsWith(thankYouPath)) return;
     const data = await res.json().catch(() => null);
     if (res.ok && String(data?.success) === "true") return;
-    const reason = String(data?.message ?? data?.body?.message ?? "");
-    console.error("Contact form refused:", res.status, reason);
-    if (res.status === 429) throw new SendError("Too many messages were sent in a short time. Please wait a few minutes.");
-    if (res.status >= 500) throw new SendError("The mail service is having a problem right now.");
-    throw new SendError("The mail service didn't accept the message.");
+    const reason = String(data?.message ?? data?.body?.message ?? "").trim().slice(0, 200);
+    const detail = `${reason || "No reason given"} (code ${res.status})`;
+    console.error("Contact form refused:", detail, res.url);
+    // Accepted, but with an answer we can't read: it may well have been delivered.
+    if (res.ok && data?.success === undefined) throw new SendError("The mail service gave an unclear answer, so we can't tell if your message arrived.", true, detail);
+    if (res.status === 429) throw new SendError("Too many messages were sent in a short time. Please try again in an hour.", false, detail);
+    if (res.status >= 500) throw new SendError("The mail service is having a problem right now.", false, detail);
+    throw new SendError("The mail service didn't accept the message.", false, detail);
   } catch (e) {
     if (e instanceof SendError) throw e;
     console.error("Contact form got no reply:", e);
