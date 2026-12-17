@@ -10,6 +10,22 @@ import { payments } from "@/content/payments";
 import { services } from "@/content/services";
 import { buildMailto } from "@/lib/mailto";
 
+// The real box comes from hcaptcha.com, so tests use a stand-in button that passes the check.
+vi.mock("@hcaptcha/react-hcaptcha", async () => {
+  const { forwardRef, useImperativeHandle } = await import("react");
+  return {
+    default: forwardRef<unknown, { onVerify: (t: string) => void; onError: (c: string) => void }>((props, ref) => {
+      useImperativeHandle(ref, () => ({ resetCaptcha: () => {} }));
+      return (
+        <>
+          <button type="button" onClick={() => props.onVerify("human-token")}>I am human</button>
+          <button type="button" onClick={() => props.onError("script-error")}>Break the check</button>
+        </>
+      );
+    }),
+  };
+});
+
 const html = (path: string) =>
   renderToString(
     <MemoryRouter initialEntries={[path]}>
@@ -77,11 +93,12 @@ describe("sending from the page", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   const reply = (body: object, ok = true) => vi.fn().mockResolvedValue({ ok, json: async () => body });
-  const fill = () => {
+  const fill = (human = true) => {
     render(<MemoryRouter initialEntries={["/contact"]}><App /></MemoryRouter>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Chikondi" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "c@example.com" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Hello" } });
+    if (human) fireEvent.click(screen.getByText("I am human"));
   };
   const pick = (topic: string) => fireEvent.change(screen.getByLabelText("What do you need?"), { target: { value: topic } });
   const send = () => fireEvent.click(screen.getByRole("button", { name: /send message/i }));
@@ -99,7 +116,7 @@ describe("sending from the page", () => {
     expect(await screen.findByText("Message sent")).toBeInTheDocument();
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://api.web3forms.com/submit");
-    expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", replyto: "c@example.com", from_name: "Chikondi (EasyTech website)", subject: "API Integration: enquiry from Chikondi", access_key: company.web3formsKey });
+    expect(JSON.parse(init.body)).toMatchObject({ name: "Chikondi", topic: "API Integration", message: "Hello", replyto: "c@example.com", from_name: "Chikondi (EasyTech website)", subject: "API Integration: enquiry from Chikondi", access_key: company.web3formsKey, "h-captcha-response": "human-token" });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Thank you, Chikondi");
     fireEvent.click(screen.getAllByRole("link", { name: "Contact" })[0]);
     expect(screen.getByLabelText("Message")).toHaveValue("");
@@ -126,6 +143,34 @@ describe("sending from the page", () => {
     expect(screen.getByText(reason)).toBeInTheDocument();
     expect(screen.queryByText("Message sent")).toBeNull();
     expect(screen.getByLabelText("Message")).toHaveValue("Hello");
+  });
+
+  it("asks for the human check before sending", () => {
+    const fetchMock = reply({ success: true });
+    vi.stubGlobal("fetch", fetchMock);
+    fill(false);
+    send();
+    expect(screen.getByText(/not a robot/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still tries to send when the human check can't load", async () => {
+    vi.stubGlobal("fetch", reply({ success: true }));
+    fill(false);
+    fireEvent.click(screen.getByText("Break the check"));
+    send();
+    expect(await screen.findByText("Message sent")).toBeInTheDocument();
+  });
+
+  it("needs a new human check after a refusal", async () => {
+    const fetchMock = reply({ success: false, message: "No" }, false);
+    vi.stubGlobal("fetch", fetchMock);
+    fill();
+    send();
+    fireEvent.click(await screen.findByText("Close"));
+    send();
+    expect(screen.getByText(/not a robot/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("shows the service's own reason for a refusal", async () => {

@@ -14,6 +14,8 @@ export const company = {
    * To change the inbox, create a new key there with the new address.
    */
   web3formsKey: "68230289-0d22-40b7-987a-a8fa8aa3087b",
+  /** The hCaptcha key that Web3Forms gives everyone on its free plan. It is public. */
+  hcaptchaSiteKey: "50b2fe65-b00b-4b9e-ad62-3ba471098be2",
   phoneDisplay: "+265 884 199 870",
   phoneHref: "tel:+265884199870",
   commissionUrl: "https://commission.easytechlimited.com/",

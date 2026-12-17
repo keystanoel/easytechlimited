@@ -32,7 +32,7 @@ const senderName = (name: string) => name.replace(/[^\p{L}\p{M}\p{N} .'-]/gu, " 
  * Emails the enquiry to company.formInbox. Throws a SendError with the reason unless the service
  * confirms it accepted the message, so "Message sent" is never shown by mistake.
  */
-export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
+export const sendEnquiry = async (f: Enquiry, honeypot = "", humanToken = "") => {
   const body = {
     access_key: company.web3formsKey,
     from_name: `${senderName(f.name)} (EasyTech website)`,
@@ -44,6 +44,7 @@ export const sendEnquiry = async (f: Enquiry, honeypot = "") => {
     topic: f.topic,
     message: f.message.trim(),
     ...(honeypot && { botcheck: honeypot }),
+    ...(humanToken && { "h-captcha-response": humanToken }),
   };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);

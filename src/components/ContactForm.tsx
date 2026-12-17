@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, LoaderCircle, Send } from "lucide-react";
+import HumanCheck, { type HumanCheckHandle } from "./HumanCheck";
 import ResultDialog from "./ResultDialog";
 import { company } from "@/content/company";
 import { generalTopic, isPrewritten, messageFor, thankYouPath, topicBySlug, topicGroups } from "@/content/enquiries";
@@ -30,6 +31,10 @@ const ContactForm = () => {
   const [status, setStatus] = useState<"idle" | "sending">("idle");
   const [slow, setSlow] = useState(false);
   const [failure, setFailure] = useState<{ reason: string; unsure: boolean; detail: string } | null>(null);
+  const [humanToken, setHumanToken] = useState("");
+  const [humanError, setHumanError] = useState("");
+  const [humanCheckDown, setHumanCheckDown] = useState(false);
+  const humanCheck = useRef<HumanCheckHandle>(null);
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const sending = status === "sending";
@@ -88,14 +93,19 @@ const ContactForm = () => {
       formRef.current?.querySelector<HTMLElement>(`#${first}`)?.focus();
       return;
     }
+    // If the check itself could not load, try anyway: the mail service has the last word.
+    if (!humanToken && !humanCheckDown) return setHumanError("Please tick the box above to show you're not a robot.");
     setStatus("sending");
     try {
-      await sendEnquiry(form, honeypot);
+      await sendEnquiry(form, honeypot, humanToken);
       setForm(empty);
       navigate(thankYouPath, { state: { sent: { name: form.name.trim(), email: form.email.trim() } } });
     } catch (err) {
       const known = err instanceof SendError;
       setFailure({ reason: known ? err.message : "Something went wrong on this page.", unsure: known && err.unsure, detail: known ? err.detail : "" });
+      // Each tick can only be used once.
+      humanCheck.current?.reset();
+      setHumanToken("");
     } finally {
       setStatus("idle");
     }
@@ -129,9 +139,19 @@ const ContactForm = () => {
           </div>
 
           <Field id="message" label="Message" error={errors.message}>
-            <textarea {...inputProps("message")} onChange={(e) => set("message", e.target.value)} rows={5} required maxLength={MESSAGE_MAX} placeholder="Tell us about your project" />
+            <textarea {...inputProps("message")} onChange={(e) => set("message", e.target.value)} rows={4} required maxLength={MESSAGE_MAX} placeholder="Tell us about your project" />
             <p className="mt-1 text-right text-sm text-muted tabular-nums" aria-hidden>{form.message.length} / {MESSAGE_MAX}</p>
           </Field>
+
+          <HumanCheck
+            ref={humanCheck}
+            error={humanError}
+            onToken={(token) => {
+              setHumanToken(token);
+              if (token) setHumanError("");
+            }}
+            onUnavailable={() => setHumanCheckDown(true)}
+          />
 
           {/* Hidden from people; bots that fill it in are dropped. */}
           <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
