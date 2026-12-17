@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Clock, MessageSquareText } from "lucide-react";
 import Layout from "@/components/Layout";
 import PageHero from "@/components/PageHero";
+import PaymentLogo from "@/components/PaymentLogo";
 import CheckList from "@/components/CheckList";
 import { contactPath } from "@/content/enquiries";
 import { payments } from "@/content/payments";
@@ -28,7 +29,11 @@ const PaymentDetail = ({ slug }: { slug: string }) => {
           </div>
 
           <div className="card flex flex-col items-start p-6 md:p-8">
-            <MessageSquareText className="mb-4 h-9 w-9 text-brand" aria-hidden />
+            {p.logo ? (
+              <span className="mb-4"><PaymentLogo payment={p} plate="h-14 w-28 border border-line p-2" icon="" /></span>
+            ) : (
+              <MessageSquareText className="mb-4 h-9 w-9 text-brand" aria-hidden />
+            )}
             <h2 className="text-2xl font-bold">Get a quote for {p.name}</h2>
             <p className="mt-3 mb-5 text-muted">Your message is already written for you. It helps if you add:</p>
             <CheckList items={["What you sell, or what people will be paying for", "The website, app or system you use now", "When you'd like to start taking payments"]} />
@@ -43,7 +48,7 @@ const PaymentDetail = ({ slug }: { slug: string }) => {
           <div className="mt-6 grid gap-3 xs:grid-cols-2 lg:grid-cols-5">
             {payments.filter((x) => x.slug !== slug).map((x) => (
               <Link key={x.slug} to={x.path} className="card flex items-center gap-3 p-4 font-heading font-semibold transition hover:border-brand/50">
-                <x.icon className="h-5 w-5 shrink-0 text-brand" aria-hidden /> {x.name}
+                <PaymentLogo payment={x} icon="h-5 w-5 text-brand" /> {x.name}
               </Link>
             ))}
           </div>

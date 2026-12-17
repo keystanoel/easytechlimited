@@ -1,10 +1,15 @@
 import type { LucideIcon } from "lucide-react";
 import { CreditCard, Globe, Smartphone } from "lucide-react";
 
-export type Payment = { slug: string; path: string; name: string; icon: LucideIcon; intro: string; topic: string; message: string };
+/** Official logo files, matched to each payment method by file name. See the README in that folder. */
+const files = import.meta.glob<string>("../assets/payments/*.{svg,png,webp}", { eager: true, import: "default" });
+const logos = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.split("/").pop()!.replace(/\.\w+$/, ""), url]));
+
+export type Payment = { logo?: string;  slug: string; path: string; name: string; icon: LucideIcon; intro: string; topic: string; message: string };
 
 const payment = (slug: string, name: string, icon: LucideIcon, intro: string): Payment => ({
   slug,
+  logo: logos[slug],
   path: `/payments/${slug}`,
   name,
   icon,

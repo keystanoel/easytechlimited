@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Phone, CheckCircle2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CtaBand from "@/components/CtaBand";
+import PaymentLogo from "@/components/PaymentLogo";
 import { contactPath } from "@/content/enquiries";
 import { payments } from "@/content/payments";
 import { services } from "@/content/services";
@@ -32,7 +33,7 @@ const Home = () => (
             {payments.map((p) => (
               <li key={p.slug}>
                 <Link to={p.path} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 px-3.5 text-[0.9375rem] text-white/85 transition-colors hover:border-brand-glow hover:bg-white/10 hover:text-white">
-                  <p.icon size={17} className="shrink-0 text-brand-glow" aria-hidden /> {p.name}
+                  <PaymentLogo payment={p} icon="h-[1.0625rem] w-[1.0625rem] text-brand-glow" /> {p.name}
                 </Link>
               </li>
             ))}
